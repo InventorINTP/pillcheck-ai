@@ -303,10 +303,10 @@ function analyze(items){
     if(t.src.length>=2){
       const sev=ratio>=1?'danger':ratio>=.7?'caution':(L.dupMin||'info');
       findings.push({sev,kind:'겹치는 성분',title:`${L.name} 중복 (${t.src.length}개 제품)`,
-        why:`${namesOf(t.src)}에 모두 ${L.name}이(가) 들어 있어요. 하루 합계는 약 ${sumTxt}로, ${L.basis} ${fmt(L.ul)}${L.unit}의 ${Math.round(ratio*100)}%예요.`,
+        why:`${namesOf(t.src)} 모두에 ${L.name} 성분이 들어 있어요. 하루 합계는 약 ${sumTxt}이에요. ${L.basis} ${fmt(L.ul)}${L.unit}의 ${Math.round(ratio*100)}%예요.`,
         tip:L.tip,drugs:t.src.map(x=>x.id)});
     }else if(ratio>=1){
-      findings.push({sev:ratio>=1.5?'danger':'caution',kind:'과다 섭취',title:`${L.name} ${ratio>=1.5?'상한 초과':'상한 근접'}`,why:`하루 합계 약 ${sumTxt}로 ${L.basis} ${fmt(L.ul)}${L.unit}의 ${Math.round(ratio*100)}%예요.`,tip:L.tip,drugs:t.src.map(x=>x.id)});
+      findings.push({sev:ratio>=1.5?'danger':'caution',kind:'과다 섭취',title:`${L.name} ${ratio>=1.5?'상한 초과':'상한 근접'}`,why:`하루 합계는 약 ${sumTxt}이에요. ${L.basis} ${fmt(L.ul)}${L.unit}의 ${Math.round(ratio*100)}%예요.`,tip:L.tip,drugs:t.src.map(x=>x.id)});
     }
   });
   // (b) 성분이 아닌 계열 중복
