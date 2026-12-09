@@ -520,10 +520,10 @@ function drawSug(){
 qBox.addEventListener('input',drawSug);
 qBox.addEventListener('focus',drawSug);
 qBox.addEventListener('keydown',e=>{
-  if(e.key==='Enter'){e.preventDefault();const list=findDrugs(qBox.value);if(list.length){addDrug(list[0].id);qBox.value='';sugBox.hidden=true;}}
+  if(e.key==='Enter'){e.preventDefault();const list=findDrugs(qBox.value);if(list.length){addDrug(list[0].id);qBox.value='';sugBox.hidden=true;qBox.setAttribute('aria-expanded','false');}}
   if(e.key==='Escape'){sugBox.hidden=true;}
 });
-sugBox.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;addDrug(b.dataset.id);qBox.value='';sugBox.hidden=true;qBox.focus();});
+sugBox.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;addDrug(b.dataset.id);qBox.value='';sugBox.hidden=true;qBox.setAttribute('aria-expanded','false');qBox.focus();});
 document.addEventListener('click',e=>{if(!e.target.closest('#sug,#quick'))sugBox.hidden=true;});
 $('#quickpicks').innerHTML=[['tylenol500','타이레놀'],['geb','게보린'],['panpyrin_q','판피린'],['synth005','씬지로이드'],['metformin500','메트포르민'],['novasc','노바스크'],['lipitor10','리피토'],['centrum','센트룸']].map(([id,label])=>`<button type="button" class="chip" data-quick="${id}">${label}</button>`).join('');
 $('#quickpicks').addEventListener('click',e=>{const b=e.target.closest('[data-quick]');if(b)addDrug(b.dataset.quick);});
