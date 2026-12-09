@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>약통 정리 PillCheck AI</title>
-<meta name="claude:search" content="집에 쌓인 처방약, 일반의약품, 영양제 목록을 입력하면 겹치는 성분과 같이 먹으면 안 되는 조합을 찾아 주는 한국어 웹 도구입니다. 샘플 데이터를 한 번 불러오면 아침, 점심, 저녁, 취침 전 복용 시간표와 먹는 법 주의사항까지 바로 볼 수 있습니다. 밝고 차분한 청록색 카드 화면이며 복약 관리, 약통 정리 앱으로도 불립니다.">
+<meta name="claude:search" content="집에 쌓인 처방약, 일반의약품, 영양제를 제품명(타이레놀, 게보린, 판피린, 씬지로이드, 메트포르민, 노바스크 등)으로 적으면 실제 성분과 함량을 자동으로 찾아 주고, 그 약이 무슨 역할을 하는지 쉬운 말로 보여 주는 한국어 웹 도구입니다. 겹치는 성분과 같이 먹으면 안 되는 조합을 확인하고 아침, 점심, 저녁, 취침 전 복용 시간표까지 볼 수 있습니다. 당뇨약, 고혈압약, 고지혈증약, 갑상선약 같은 만성질환 약도 제품명으로 찾을 수 있습니다. 밝고 차분한 청록색 카드 화면이며 복약 관리, 약통 정리 앱으로도 불립니다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.css">
 <script src="https://cdn.tailwindcss.com/3.4.17"></script>
 <style>
@@ -49,6 +49,14 @@ textarea,select,input[type=text],input[type=password]{width:100%;border:1px soli
 .num{font-variant-numeric:tabular-nums}
 .stat{border-radius:14px;padding:.8rem 1rem;min-width:0}
 details>summary{cursor:pointer;font-weight:700}
+.role-badge{display:inline-flex;align-items:center;border-radius:999px;background:var(--info-bg);color:var(--info);font-size:.72rem;font-weight:800;padding:.12rem .5rem;line-height:1.45;text-align:left}
+.ing-badge{display:inline-block;border-radius:6px;background:var(--soft);color:var(--acc);font-size:.72rem;font-weight:700;padding:.06rem .4rem;line-height:1.45;margin:0 .1rem .1rem 0}
+.ing-line{font-size:.78rem;color:var(--mut)}
+.sug{position:absolute;left:0;right:0;top:calc(100% + .25rem);z-index:40;max-height:19rem;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.sug-item{display:flex;flex-direction:column;gap:.1rem;width:100%;text-align:left;padding:.55rem .7rem;border:0;border-bottom:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.sug-item:last-child{border-bottom:0}
+.sug-item:hover,.sug-item:focus-visible{background:var(--soft)}
+.sug-item .sb{font-weight:800;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -58,7 +66,7 @@ details>summary{cursor:pointer;font-weight:700}
       <svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><rect x="2" y="2" width="40" height="40" rx="12" fill="var(--acc)"/><g transform="rotate(-35 22 22)"><rect x="9" y="15" width="26" height="14" rx="7" fill="var(--acc-ink)"/><path d="M22 15h6a7 7 0 0 1 0 14h-6z" fill="var(--soft)"/></g><path d="M25 27l3 3 6-7" stroke="var(--acc)" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <div>
         <h1 class="text-2xl font-extrabold leading-tight">약통 정리 <span class="text-base font-semibold muted">PillCheck AI</span></h1>
-        <p class="text-sm muted">집에 쌓인 약, 겹치지는 않는지 한 번에 확인하세요</p>
+        <p class="text-sm muted">약 이름만 적으면 <b>성분·함량·역할</b>까지 한 번에 확인하세요</p>
       </div>
     </div>
     <button id="big" class="btn text-sm" aria-pressed="false">글자 크게</button>
@@ -71,11 +79,20 @@ details>summary{cursor:pointer;font-weight:700}
   <!-- 입력 패널 -->
   <section class="card p-4 grid gap-4 lg:sticky lg:top-4" aria-labelledby="h-in">
     <h2 id="h-in" class="text-lg font-extrabold">1. 약통에 뭐가 있나요?</h2>
+    <div>
+      <label for="quick" class="block text-sm font-bold mb-1">약 이름으로 바로 추가</label>
+      <div class="relative">
+        <input id="quick" type="text" autocomplete="off" role="combobox" aria-autocomplete="list" aria-controls="sug" aria-expanded="false" placeholder="약 껍데기 이름을 적어보세요 (예: 타이레놀, 게보린, 센트룸, 씬지로이드)">
+        <div id="sug" class="sug" role="listbox" hidden></div>
+      </div>
+      <p class="text-xs muted mt-1">제품명·성분명 모두 검색돼요. (예: 아세트아미노펜, 메트포르민)</p>
+      <div class="flex flex-wrap gap-1.5 mt-2" id="quickpicks" aria-label="자주 쓰는 약 바로 추가"></div>
+    </div>
     <button id="demo" class="btn btn-primary w-full">데모 데이터 불러오기</button>
     <div class="flex flex-wrap gap-2" id="scen" role="group" aria-label="샘플 상황 고르기"></div>
     <div>
       <label for="txt" class="block text-sm font-bold mb-1">직접 입력 (한 줄에 약 하나)</label>
-      <textarea id="txt" rows="6" placeholder="예) 타이레놀&#10;종합감기약&#10;비타민D 2000IU&#10;철분제"></textarea>
+      <textarea id="txt" rows="6" placeholder="제품명이나 성분명을 한 줄에 하나씩 (예: 타이레놀, 게보린, 판피린, 씬지로이드, 메트포르민, 센트룸)&#10;타이레놀&#10;판피린큐&#10;비타민D 2000IU&#10;철분제"></textarea>
       <button id="run" class="btn w-full mt-2">입력한 약 분석하기</button>
       <p id="unk" class="text-sm mt-2" style="color:var(--warn)" role="status"></p>
     </div>
@@ -107,7 +124,7 @@ details>summary{cursor:pointer;font-weight:700}
 </main>
 
 <footer class="px-4 pb-10">
-  <p class="mx-auto max-w-6xl text-xs muted leading-relaxed">이 서비스는 복약 정리를 돕는 참고용 도구이며 진단·처방·복약 지시를 대신하지 않습니다. 약 이름과 함량은 대표값으로 계산하므로 실제 제품 라벨과 다를 수 있습니다. 데모 데이터는 설명용 가상 예시입니다. 입력한 내용은 이 브라우저 안에서만 처리됩니다(LLM 연결을 켠 경우 제외). 처방약은 임의로 끊거나 바꾸지 말고 의사·약사와 상담하세요.</p>
+  <p class="mx-auto max-w-6xl text-xs muted leading-relaxed">이 서비스는 복약 정리를 돕는 참고용 도구이며 진단·처방·복약 지시를 대신하지 않습니다. 제품명으로 성분을 찾아 주지만, 함량은 식약처 허가사항의 제품 1정·1캡슐·1병 기준 대표값이라 같은 제품이라도 용량·제형에 따라 다를 수 있으니 실제 라벨을 확인하세요. 약의 역할 설명은 일반적인 효능을 쉬운 말로 적은 것이며, 내 처방 이유와 다를 수 있습니다. 데모 데이터는 실제 제품을 예시로 넣은 것이며, 복용 중이라는 뜻은 아닙니다. 입력한 내용은 이 브라우저 안에서만 처리됩니다(LLM 연결을 켠 경우 제외). 처방약은 임의로 끊거나 바꾸지 말고 의사·약사와 상담하세요.</p>
 </footer>
 
 <script>
@@ -115,42 +132,141 @@ details>summary{cursor:pointer;font-weight:700}
 const S=['아침','점심','저녁','취침'];
 const SLOT_META={'아침':{h:'07:30',d:'기상 후 · 아침 식사'},'점심':{h:'12:30',d:'점심 식사'},'저녁':{h:'18:30',d:'저녁 식사'},'취침':{h:'22:30',d:'잠자기 전'}};
 const SLOT_LABEL={'아침':'아침','점심':'점심','저녁':'저녁','취침':'취침 전'};
-const DRUGS=[
-{id:'apap',name:'타이레놀 (아세트아미노펜 500mg)',cat:'일반의약품',alias:['타이레놀','타이레놀500','아세트아미노펜500','tylenol','해열진통제'],ing:{apap:500},dt:4,slots:['아침','점심','저녁','취침'],alt:[],asNeeded:true,ord:2,meal:'식사와 상관없음 (속이 불편하면 식후)',tags:['apap'],food:'술과 함께 복용하지 마세요. 간에 부담이 됩니다.',note:'아플 때만, 4~6시간 이상 간격'},
-{id:'cold',name:'종합감기약 (아세트아미노펜 함유, 대표 325mg)',cat:'일반의약품',alias:['종합감기약','감기약','콜드','판콜','판피린','콜대원'],ing:{apap:325},dt:3,slots:['아침','점심','저녁'],alt:[],asNeeded:true,ord:3,meal:'식후 30분',tags:['apap','antihist','drowsy'],food:'졸음이 올 수 있어요. 술은 피하고 운전·기계 조작에 주의하세요.',note:'성분표에 아세트아미노펜이 있는지 꼭 확인'},
-{id:'ibu',name:'이부프로펜 200mg (부루펜·애드빌)',cat:'일반의약품',alias:['이부프로펜','부루펜','애드빌'],ing:{ibu:200},dt:3,slots:['아침','점심','저녁'],alt:[],asNeeded:true,ord:3,meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요. 속쓰림이 있으면 중단하고 상담하세요.',note:'소염진통제(NSAID)'},
-{id:'nap',name:'나프록센 250mg (낙센)',cat:'일반의약품',alias:['나프록센','낙센'],ing:{nap:250},dt:2,slots:['아침','저녁'],alt:[],asNeeded:true,ord:3,meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요.',note:'소염진통제(NSAID)'},
-{id:'asa',name:'저용량 아스피린 100mg',cat:'처방약',alias:['아스피린100','아스피린프로텍트','저용량아스피린','아스피린'],ing:{asa:100},dt:1,slots:['아침'],alt:['점심'],fixed:false,ord:3,meal:'식후',tags:['nsaid','aspirin_low'],food:'술은 위 출혈 위험을 높여요.',note:'임의로 끊지 말고 처방한 의사와 상의'},
-{id:'iron',name:'철분제 (철 40mg 대표값)',cat:'영양제',alias:['철분제','철분','훼로바','헤모큐'],ing:{fe:40},dt:1,slots:['점심'],alt:['저녁','취침','아침'],ord:2,meal:'식사 사이 또는 식후 (위가 불편하면 식후)',tags:['iron','mineral'],food:'커피·녹차·홍차는 1~2시간 간격을 두세요. 비타민C와는 같이 먹어도 좋아요.',note:'변이 검게 나올 수 있어요'},
-{id:'calmg',name:'칼슘·마그네슘 복합제 (칼슘 500mg, 마그네슘 250mg)',cat:'영양제',alias:['칼슘마그네슘','칼마디','칼슘앤마그네슘'],ing:{ca:500,mg:250},dt:1,slots:['저녁'],alt:['취침','점심'],ord:3,meal:'식후',tags:['calcium','magnesium','mineral'],food:'철분제·갑상선약과는 시간을 나눠 드세요.',note:''},
-{id:'mg',name:'마그네슘 300mg',cat:'영양제',alias:['마그네슘300','마그네슘'],ing:{mg:300},dt:1,slots:['취침'],alt:['저녁'],ord:3,meal:'식후 또는 취침 전',tags:['magnesium','mineral'],food:'설사가 나면 양을 줄이거나 상담하세요.',note:''},
-{id:'cald',name:'칼슘·비타민D 복합제 (칼슘 500mg, 비타민D 500IU)',cat:'영양제',alias:['칼슘비타민d','칼슘디','칼슘+비타민d','칼슘'],ing:{ca:500,vitD:12.5},dt:2,slots:['점심','저녁'],alt:['아침','취침'],ord:3,meal:'식후',tags:['calcium','mineral'],food:'철분제·갑상선약과는 시간을 나눠 드세요.',note:''},
-{id:'vitd',name:'비타민D 2000IU (50㎍)',cat:'영양제',alias:['비타민d2000iu','비타민d2000','비타민d','vitd','비타민디'],ing:{vitD:50},dt:1,slots:['아침'],alt:['점심','저녁'],ord:3,meal:'식사와 함께 (지용성이라 기름기 있는 식사에서 흡수가 좋아요)',tags:['vitd'],food:'',note:''},
-{id:'multi',name:'종합비타민 (비타민D 25㎍, 비타민A 800㎍, 아연 11mg 대표값)',cat:'영양제',alias:['종합비타민','멀티비타민','센트룸'],ing:{vitD:25,vitA:800,zn:11},dt:1,slots:['아침'],alt:['점심'],ord:3,meal:'식후',tags:[],food:'',note:'제품마다 함량 차이가 커요'},
-{id:'omega',name:'오메가3 1000mg',cat:'영양제',alias:['오메가3','오메가쓰리','rtg오메가'],ing:{o3:1000},dt:1,slots:['저녁'],alt:['점심','아침'],ord:3,meal:'식후 (기름진 식사와 함께)',tags:['omega3'],food:'',note:''},
-{id:'vitc',name:'비타민C 1000mg',cat:'영양제',alias:['비타민c1000','비타민c','비타민씨'],ing:{vc:1000},dt:1,slots:['아침'],alt:['점심','저녁'],ord:3,meal:'식후',tags:['vitc'],food:'',note:'철분제와 같이 먹으면 철분 흡수에 도움'},
-{id:'probio',name:'유산균 (프로바이오틱스)',cat:'영양제',alias:['유산균','프로바이오틱스','락토핏'],ing:{},dt:1,slots:['아침'],alt:['점심','취침'],ord:2,meal:'제품 라벨 확인 (보통 식후)',tags:['probiotic'],food:'뜨거운 물·음료와 함께 먹지 마세요. 열에 약해요.',note:''},
-{id:'cipro',name:'시프로플록사신 (퀴놀론계 항생제)',cat:'처방약',alias:['시프로플록사신','시프로','퀴놀론','항생제'],ing:{},dt:2,slots:['아침','저녁'],alt:[],fixed:true,ord:3,meal:'식후',tags:['quinolone','antibiotic'],food:'우유·요거트 같은 유제품, 칼슘 강화 음료만 단독으로 먹지 마세요.',note:'처방 기간 끝까지 복용'},
-{id:'levo',name:'레보티록신 (갑상선호르몬제)',cat:'처방약',alias:['레보티록신','씬지로이드','갑상선약','갑상선호르몬'],ing:{},dt:1,slots:['아침'],alt:[],fixed:true,ord:0,meal:'기상 직후 공복에 물만, 30~60분 뒤 식사',tags:['levo'],food:'커피는 복용 후 최소 30분(가능하면 60분) 뒤에 드세요.',note:'매일 같은 시간에'},
-{id:'statin',name:'아토르바스타틴 (고지혈증약)',cat:'처방약',alias:['아토르바스타틴','리피토','고지혈증약','스타틴'],ing:{},dt:1,slots:['저녁'],alt:['취침'],fixed:true,ord:2,meal:'식사와 상관없음 (매일 같은 시간)',tags:['statin'],food:'자몽·자몽주스는 피하는 것이 안전해요.',note:''},
-{id:'antac',name:'제산제 (알루미늄·마그네슘, 예: 겔포스)',cat:'일반의약품',alias:['제산제','겔포스','알마겔'],ing:{},dt:1,slots:['저녁'],alt:['취침','점심'],asNeeded:true,ord:3,meal:'속쓰릴 때, 식후 1~2시간 또는 취침 전',tags:['antacid','mineral'],food:'',note:'다른 약 흡수를 방해할 수 있어요'},
-{id:'ppi',name:'오메프라졸 (위산억제제)',cat:'처방약',alias:['오메프라졸','에소메프라졸','넥시움','위산억제제'],ing:{},dt:1,slots:['아침'],alt:[],fixed:true,ord:1,meal:'식전 30분',tags:['ppi'],food:'',note:''},
-{id:'cet',name:'세티리진 10mg (알레르기약)',cat:'일반의약품',alias:['세티리진','지르텍','알레르기약'],ing:{},dt:1,slots:['취침'],alt:['저녁'],ord:2,meal:'식사와 상관없음',tags:['antihist','drowsy'],food:'졸음이 올 수 있어요. 술은 피하세요.',note:''},
-{id:'warf',name:'와파린 (항응고제)',cat:'처방약',alias:['와파린','쿠마딘','항응고제'],ing:{},dt:1,slots:['저녁'],alt:[],fixed:true,ord:2,meal:'식사와 상관없음 (매일 같은 시간)',tags:['warfarin'],food:'시금치·케일·브로콜리 같은 비타민K 많은 채소를 갑자기 많이 늘리거나 줄이지 마세요.',note:'새 약·영양제는 반드시 먼저 상담'}
+/* 제품명 → 성분 매핑 카탈로그. 함량은 식약처 허가사항(제품 1정·1캡슐·1병 기준) 대표값.
+   실제 라벨과 다를 수 있고, 동일 제품도 용량·제형에 따라 다르므로 화면에서 라벨 확인을 안내한다. */
+const CATALOG=[
+/* ── 진통·해열 ── */
+{id:'tylenol500',b:'타이레놀정 500mg',s:'타이레놀',gen:'아세트아미노펜',grp:'진통·해열',role:'통증과 열을 낮추는 진통·해열제',cat:'일반의약품',ing:{apap:500},comp:['아세트아미노펜 500mg'],al:['타이레놀','타이레놀500','아세트아미노펜','해열진통제','tylenol'],dt:4,sl:S,meal:'식사와 상관없음 (속이 불편하면 식후)',tags:['apap'],food:'술과 함께 복용하지 마세요. 간에 부담이 됩니다.',note:'아플 때만, 4~6시간 이상 간격',need:1,o:2},
+{id:'tylenol_er',b:'타이레놀 8시간 이알서방정 650mg',s:'타이레놀ER',gen:'아세트아미노펜(서방형)',grp:'진통·해열',role:'오래 듣는 진통·해열제(서방형)',cat:'일반의약품',ing:{apap:650},comp:['아세트아미노펜 650mg (8시간 서방형)'],al:['타이레놀650','타이레놀er','타이레놀이알','이알서방정'],dt:3,sl:['아침','점심','저녁'],meal:'식사와 상관없음',tags:['apap'],food:'술과 함께 복용하지 마세요.',note:'서방정이라 쪼개거나 씹지 마세요',need:1,o:2},
+{id:'penzal',b:'펜잘정 500mg',s:'펜잘',gen:'아세트아미노펜',grp:'진통·해열',role:'통증과 열을 낮추는 진통·해열제',cat:'일반의약품',ing:{apap:500},comp:['아세트아미노펜 500mg'],al:['펜잘','펜잘정'],dt:4,sl:S,meal:'식사와 상관없음',tags:['apap'],note:'아플 때만, 4~6시간 이상 간격',need:1,o:2},
+{id:'geb',b:'게보린정',s:'게보린',gen:'아세트아미노펜·이소프로필안티피린·카페인',grp:'진통·해열',role:'세 가지 성분을 섞은 진통·해열제',cat:'일반의약품',ing:{apap:300,ipa:150,caf:50},comp:['아세트아미노펜 300mg','이소프로필안티피린 150mg','카페인 50mg'],al:['게보린','게보린정'],dt:3,sl:['아침','점심','저녁'],meal:'식후 30분',tags:['apap','caf'],food:'카페인이 들어 있어 커피·에너지드링크와 겹치지 않게 하세요.',note:'아세트아미노펜이 들어 있어 다른 진통제와 겹치지 않게',need:1,o:3},
+{id:'brufen200',b:'부루펜정 200mg',s:'부루펜',gen:'이부프로펜',grp:'진통·해열',role:'통증과 염증을 줄이는 소염진통제',cat:'일반의약품',ing:{ibu:200},comp:['이부프로펜 200mg'],al:['부루펜','이부프로펜','이부프로펜200','brufen'],dt:3,sl:['아침','점심','저녁'],meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요. 속쓰림이 있으면 중단하고 상담하세요.',note:'소염진통제(NSAID) · 오래 먹으면 위·신장 부담',need:1,o:3},
+{id:'brufen400',b:'부루펜정 400mg',s:'부루펜400',gen:'이부프로펜',grp:'진통·해열',role:'통증과 염증을 줄이는 소염진통제',cat:'일반의약품',ing:{ibu:400},comp:['이부프로펜 400mg'],al:['부루펜400','이부프로펜400'],dt:3,sl:['아침','점심','저녁'],meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요.',note:'소염진통제(NSAID)',need:1,o:3},
+{id:'advil200',b:'애드빌정 200mg',s:'애드빌',gen:'이부프로펜',grp:'진통·해열',role:'통증과 염증을 줄이는 소염진통제',cat:'일반의약품',ing:{ibu:200},comp:['이부프로펜 200mg'],al:['애드빌','애드빌200','advil'],dt:3,sl:['아침','점심','저녁'],meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요.',note:'소염진통제(NSAID)',need:1,o:3},
+{id:'advil400',b:'애드빌정 400mg',s:'애드빌400',gen:'이부프로펜',grp:'진통·해열',role:'통증과 염증을 줄이는 소염진통제',cat:'일반의약품',ing:{ibu:400},comp:['이부프로펜 400mg'],al:['애드빌400'],dt:3,sl:['아침','점심','저녁'],meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요.',note:'소염진통제(NSAID)',need:1,o:3},
+{id:'easyen6_ani',b:'이지엔6 애니정',s:'이지엔6 애니',gen:'이부프로펜',grp:'진통·해열',role:'생리통·두통에 쓰는 소염진통제',cat:'일반의약품',ing:{ibu:200},comp:['이부프로펜 200mg'],al:['이지엔6','이지엔6애니','이지엔식스'],dt:3,sl:['아침','점심','저녁'],meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요.',note:'소염진통제(NSAID)',need:1,o:3},
+{id:'easyen6_pro',b:'이지엔6 프로정',s:'이지엔6 프로',gen:'덱시부프로펜',grp:'진통·해열',role:'생리통·두통에 쓰는 소염진통제',cat:'일반의약품',ing:{dexibu:300},comp:['덱시부프로펜 300mg'],al:['이지엔6프로','덱시부프로펜'],dt:3,sl:['아침','점심','저녁'],meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요.',note:'소염진통제(NSAID)',need:1,o:3},
+{id:'taksen',b:'탁센정 250mg',s:'탁센',gen:'나프록센',grp:'진통·해열',role:'통증과 염증을 줄이는 소염진통제',cat:'일반의약품',ing:{nap:250},comp:['나프록센 250mg'],al:['탁센','나프록센','낙센'],dt:2,sl:['아침','저녁'],meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요.',note:'소염진통제(NSAID)',need:1,o:3},
+{id:'loxonin',b:'록소닌정 60mg',s:'록소닌',gen:'록소프로펜',grp:'진통·해열',role:'통증과 염증을 줄이는 소염진통제',cat:'일반의약품',ing:{loxo:60},comp:['록소프로펜나트륨 60mg'],al:['록소닌','록소프로펜'],dt:3,sl:['아침','점심','저녁'],meal:'식후 (빈속 피하기)',tags:['nsaid','nsaid_nonasa'],food:'술과 함께 피하세요.',note:'소염진통제(NSAID)',need:1,o:3},
+{id:'aspirin_protect',b:'아스피린프로텍트정 100mg',s:'아스피린프로텍트',gen:'아세틸살리실산(저용량)',grp:'혈전예방약',role:'혈전(피떡)을 막는 저용량 아스피린',cat:'처방약',ing:{asa:100},comp:['아세틸살리실산 100mg'],al:['아스피린프로텍트','아스피린100','저용량아스피린','아스피린'],dt:1,sl:['아침'],meal:'식후',tags:['nsaid','aspirin_low','antiplatelet'],food:'술은 위 출혈 위험을 높여요. 속쓰림·검은 변이 있으면 알리세요.',note:'임의로 끊지 말고 처방한 의사와 상의',fix:1,o:3},
+{id:'aspirin500',b:'아스피린정 500mg',s:'아스피린500',gen:'아세틸살리실산',grp:'진통·해열',role:'통증과 열을 낮추는 진통·해열제',cat:'일반의약품',ing:{asa:500},comp:['아세틸살리실산 500mg'],al:['아스피린500','바이엘아스피린'],dt:3,sl:['아침','점심','저녁'],meal:'식후',tags:['nsaid'],food:'술과 함께 피하세요. 위 출혈 위험이 커져요.',note:'소염진통제(NSAID)',need:1,o:3},
+
+/* ── 감기 ── */
+{id:'panpyrin_q',b:'판피린큐액 20mL',s:'판피린큐',gen:'아세트아미노펜 함유 복합감기약',grp:'감기약',role:'콧물·기침·열을 함께 줄이는 종합감기약',cat:'일반의약품',ing:{apap:300,caf:30},comp:['아세트아미노펜 300mg','클로르페니라민 2.5mg','카페인 30mg','구아이페네신 42mg','티페피딘 10mg','메틸에페드린 18mg'],al:['판피린','판피린큐','판피린q','판피린큐액'],dt:3,sl:['아침','점심','저녁'],meal:'식후 30분',tags:['apap','caf','antihist','drowsy'],food:'졸음·입마름이 올 수 있어요. 술은 피하고 운전·기계 조작에 주의하세요.',note:'아세트아미노펜이 들어 있어 다른 진통제와 겹치지 않게',need:1,o:3},
+{id:'panpyrin_t',b:'판피린티정',s:'판피린티',gen:'아세트아미노펜·클로르페니라민·카페인',grp:'감기약',role:'콧물·열을 줄이는 종합감기약',cat:'일반의약품',ing:{apap:300,caf:30},comp:['아세트아미노펜 300mg','클로르페니라민 2mg','카페인 30mg'],al:['판피린티','판피린t'],dt:3,sl:['아침','점심','저녁'],meal:'식후 30분',tags:['apap','caf','antihist','drowsy'],food:'졸음이 올 수 있어요. 술은 피하세요.',note:'아세트아미노펜이 들어 있어 다른 진통제와 겹치지 않게',need:1,o:3},
+{id:'pancol_a',b:'판콜에이내복액 30mL',s:'판콜에이',gen:'아세트아미노펜 함유 복합감기약',grp:'감기약',role:'콧물·코막힘·열을 함께 줄이는 종합감기약',cat:'일반의약품',ing:{apap:300,caf:30},comp:['아세트아미노펜 300mg','구아이페네신 80mg','펜톡시베린 15mg','페닐레프린 10mg','클로르페니라민 2.5mg','카페인 30mg'],al:['판콜','판콜에이','판콜a'],dt:3,sl:['아침','점심','저녁'],meal:'식후 30분',tags:['apap','caf','antihist','drowsy'],food:'졸음이 올 수 있어요. 술은 피하고 운전에 주의하세요.',note:'아세트아미노펜이 들어 있어 다른 진통제와 겹치지 않게',need:1,o:3},
+{id:'pancol_s',b:'판콜에스내복액 30mL',s:'판콜에스',gen:'아세트아미노펜 함유 복합감기약',grp:'감기약',role:'콧물·기침·열을 함께 줄이는 종합감기약',cat:'일반의약품',ing:{apap:300,caf:30},comp:['아세트아미노펜 300mg','구아이페네신 83.3mg','메틸에페드린 17.5mg','클로르페니라민 2.5mg','카페인 30mg'],al:['판콜에스','판콜s'],dt:3,sl:['아침','점심','저녁'],meal:'식후 30분',tags:['apap','caf','antihist','drowsy'],food:'졸음·두근거림이 올 수 있어요. 술은 피하세요.',note:'아세트아미노펜이 들어 있어 다른 진통제와 겹치지 않게',need:1,o:3},
+{id:'cold',b:'종합감기약(성분표 확인)',s:'종합감기약',gen:'아세트아미노펜 함유 복합제',grp:'감기약',role:'감기 증상을 함께 줄이는 종합감기약',cat:'일반의약품',ing:{apap:325},comp:['아세트아미노펜 325mg (제품별로 다름)'],al:['종합감기약','감기약','콜드','콜대원'],dt:3,sl:['아침','점심','저녁'],meal:'식후 30분',tags:['apap','antihist','drowsy'],food:'졸음이 올 수 있어요. 술은 피하세요.',note:'성분표에 아세트아미노펜이 있는지 꼭 확인',need:1,o:3},
+
+/* ── 알레르기·위장 ── */
+{id:'zyrtec',b:'지르텍정 10mg',s:'지르텍',gen:'세티리진',grp:'알레르기약',role:'알레르기 증상을 줄이는 약',cat:'일반의약품',ing:{},comp:['세티리진 10mg'],al:['지르텍','세티리진','알레르기약','잘로텍'],dt:1,sl:['취침'],alt:['저녁'],meal:'식사와 상관없음',tags:['antihist','drowsy'],food:'졸음이 올 수 있어요. 술은 피하세요.',note:'',o:2},
+{id:'claritin',b:'클라리틴정 10mg',s:'클라리틴',gen:'로라타딘',grp:'알레르기약',role:'알레르기 증상을 줄이는 약(졸음 적음)',cat:'일반의약품',ing:{},comp:['로라타딘 10mg'],al:['클라리틴','로라타딘'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['antihist'],food:'',note:'졸음이 적은 편이지만 사람에 따라 다를 수 있어요',o:3},
+{id:'allegra',b:'알레그라정 180mg',s:'알레그라',gen:'펙소페나딘',grp:'알레르기약',role:'알레르기 증상을 줄이는 약',cat:'일반의약품',ing:{},comp:['펙소페나딘 180mg'],al:['알레그라','펙소페나딘'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['antihist'],food:'자몽주스와 함께 먹지 마세요.',note:'',o:3},
+{id:'gelfos',b:'겔포스엠현탁액',s:'겔포스',gen:'알루미늄·마그네슘 복합제',grp:'위장약',role:'속쓰림을 빠르게 눌러주는 제산제',cat:'일반의약품',ing:{},comp:['알루미늄·마그네슘 규산염 복합'],al:['겔포스','제산제','알마겔'],dt:1,sl:['저녁'],alt:['취침','점심'],meal:'속쓰릴 때, 식후 1~2시간 또는 취침 전',tags:['antacid','mineral'],food:'',note:'다른 약 흡수를 방해할 수 있어 2시간 간격을 두세요',need:1,o:3},
+{id:'mucosta',b:'무코스타정 100mg',s:'무코스타',gen:'레바미피드',grp:'위장약',role:'위 점막을 보호하는 위장약',cat:'처방약',ing:{},comp:['레바미피드 100mg'],al:['무코스타','레바미피드'],dt:3,sl:['아침','점심','저녁'],meal:'식후',tags:[],food:'',note:'',fix:1,o:3},
+{id:'omeprazole',b:'오메프라졸캡슐 20mg',s:'오메프라졸',gen:'오메프라졸',grp:'위장약',role:'위산을 줄여주는 위장약',cat:'처방약',ing:{},comp:['오메프라졸 20mg'],al:['오메프라졸','위산억제제'],dt:1,sl:['아침'],meal:'식전 30분',tags:['ppi'],food:'',note:'',fix:1,o:1},
+{id:'nexium',b:'넥시움정 20mg',s:'넥시움',gen:'에소메프라졸',grp:'위장약',role:'위산을 줄여주는 위장약',cat:'처방약',ing:{},comp:['에소메프라졸 20mg'],al:['넥시움','에소메프라졸'],dt:1,sl:['아침'],meal:'식전 30분',tags:['ppi'],food:'',note:'오래 먹으면 마그네슘·비타민B12가 부족해질 수 있어요',fix:1,o:1},
+{id:'kcapp',b:'케이캡정 50mg',s:'케이캡',gen:'테고프라잔',grp:'위장약',role:'위산을 줄여주는 위장약',cat:'처방약',ing:{},comp:['테고프라잔 50mg'],al:['케이캡','테고프라잔'],dt:1,sl:['아침'],meal:'식후',tags:['ppi'],food:'',note:'오래 먹으면 마그네슘·비타민B12 확인이 좋아요',fix:1,o:2},
+
+/* ── 만성질환: 갑상선·고지혈증 ── */
+{id:'synth005',b:'씬지로이드정 0.05mg',s:'씬지로이드',gen:'레보티록신나트륨 50㎍',grp:'갑상선약',role:'갑상선 호르몬을 보충하는 약',cat:'처방약',ing:{},comp:['레보티록신나트륨 50㎍'],al:['씬지로이드','신지로이드','씬지로이드0.05','레보티록신','갑상선약','갑상선호르몬'],dt:1,sl:['아침'],meal:'기상 직후 공복에 물만, 30~60분 뒤 식사',tags:['levo'],food:'커피는 복용 후 최소 30분(가능하면 60분) 뒤에. 칼슘·철분은 4시간 이상 간격.',note:'매일 같은 시간에',fix:1,o:0},
+{id:'synth01',b:'씬지로이드정 0.1mg',s:'씬지로이드0.1',gen:'레보티록신나트륨 100㎍',grp:'갑상선약',role:'갑상선 호르몬을 보충하는 약',cat:'처방약',ing:{},comp:['레보티록신나트륨 100㎍'],al:['씬지로이드0.1','씬지로이드100'],dt:1,sl:['아침'],meal:'기상 직후 공복에 물만, 30~60분 뒤 식사',tags:['levo'],food:'커피는 복용 후 30분 뒤에. 칼슘·철분은 4시간 이상 간격.',note:'매일 같은 시간에',fix:1,o:0},
+{id:'lipitor10',b:'리피토정 10mg',s:'리피토',gen:'아토르바스타틴',grp:'고지혈증약',role:'콜레스테롤을 낮추는 고지혈증약',cat:'처방약',ing:{atorva:10},comp:['아토르바스타틴 10mg'],al:['리피토','아토르바스타틴','고지혈증약','스타틴'],dt:1,sl:['저녁'],alt:['취침'],meal:'식사와 상관없음 (매일 같은 시간)',tags:['statin'],food:'자몽·자몽주스는 피하는 것이 안전해요.',note:'근육통·근육 약화가 생기면 의사에게 알리세요',fix:1,o:2},
+{id:'lipitor20',b:'리피토정 20mg',s:'리피토20',gen:'아토르바스타틴',grp:'고지혈증약',role:'콜레스테롤을 낮추는 고지혈증약',cat:'처방약',ing:{atorva:20},comp:['아토르바스타틴 20mg'],al:['리피토20'],dt:1,sl:['저녁'],alt:['취침'],meal:'식사와 상관없음',tags:['statin'],food:'자몽·자몽주스는 피하세요.',note:'근육통이 생기면 알리세요',fix:1,o:2},
+{id:'crestor10',b:'크레스토정 10mg',s:'크레스토',gen:'로수바스타틴',grp:'고지혈증약',role:'콜레스테롤을 낮추는 고지혈증약',cat:'처방약',ing:{rosuva:10},comp:['로수바스타틴 10mg'],al:['크레스토','로수바스타틴'],dt:1,sl:['저녁'],alt:['취침'],meal:'식사와 상관없음',tags:['statin'],food:'',note:'근육통·근육 약화가 생기면 알리세요',fix:1,o:2},
+{id:'crestor20',b:'크레스토정 20mg',s:'크레스토20',gen:'로수바스타틴',grp:'고지혈증약',role:'콜레스테롤을 낮추는 고지혈증약',cat:'처방약',ing:{rosuva:20},comp:['로수바스타틴 20mg'],al:['크레스토20'],dt:1,sl:['저녁'],alt:['취침'],meal:'식사와 상관없음',tags:['statin'],food:'',note:'',fix:1,o:2},
+{id:'rosuzet',b:'로수젯정 10/10mg',s:'로수젯',gen:'로수바스타틴·에제티미브',grp:'고지혈증약',role:'콜레스테롤을 두 가지 방법으로 낮추는 약',cat:'처방약',ing:{rosuva:10,ezeti:10},comp:['로수바스타틴 10mg','에제티미브 10mg'],al:['로수젯'],dt:1,sl:['저녁'],alt:['취침'],meal:'식사와 상관없음',tags:['statin'],food:'',note:'근육통이 생기면 알리세요',fix:1,o:2},
+
+/* ── 만성질환: 당뇨 ── */
+{id:'metformin500',b:'메트포르민정 500mg',s:'메트포르민',gen:'메트포르민염산염',grp:'당뇨약',role:'혈당을 조절하는 당뇨약',cat:'처방약',ing:{met:500},comp:['메트포르민염산염 500mg'],al:['메트포르민','메트포르민500'],dt:2,sl:['아침','저녁'],meal:'식후',tags:['dm'],food:'술은 피하세요. 공복에 먹으면 속이 불편할 수 있어요.',note:'오래 먹으면 비타민B12가 부족해질 수 있어 주기적으로 확인',fix:1,o:3},
+{id:'glucophage',b:'글루코파지정 500mg',s:'글루코파지',gen:'메트포르민염산염',grp:'당뇨약',role:'혈당을 조절하는 당뇨약',cat:'처방약',ing:{met:500},comp:['메트포르민염산염 500mg'],al:['글루코파지','글루코파지500'],dt:2,sl:['아침','저녁'],meal:'식후',tags:['dm'],food:'술은 피하세요.',note:'비타민B12를 주기적으로 확인',fix:1,o:3},
+{id:'januvia',b:'자누비아정 100mg',s:'자누비아',gen:'시타글립틴',grp:'당뇨약',role:'혈당을 조절하는 당뇨약',cat:'처방약',ing:{sita:100},comp:['시타글립틴 100mg'],al:['자누비아','시타글립틴'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['dm'],food:'',note:'췌장염 병력이 있으면 꼭 알리세요',fix:1,o:3},
+{id:'janumet',b:'자누메트정 50/500mg',s:'자누메트',gen:'시타글립틴·메트포르민',grp:'당뇨약',role:'혈당을 조절하는 당뇨약(두 성분 복합)',cat:'처방약',ing:{sita:50,met:500},comp:['시타글립틴 50mg','메트포르민염산염 500mg'],al:['자누메트'],dt:2,sl:['아침','저녁'],meal:'식후',tags:['dm'],food:'술은 피하세요.',note:'비타민B12 확인 · 췌장염 병력은 알리세요',fix:1,o:3},
+{id:'forxiga',b:'포시가정 10mg',s:'포시가',gen:'다파글리플로진',grp:'당뇨약',role:'소변으로 당을 빼는 당뇨약',cat:'처방약',ing:{dapa:10},comp:['다파글리플로진 10mg'],al:['포시가','다파글리플로진'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['dm'],food:'술은 피하고 물을 충분히 드세요.',note:'요로·생식기 감염, 탈수 주의. 수술 전 중단 여부를 의사에게 확인',fix:1,o:3},
+{id:'trajenta',b:'트라젠타정 5mg',s:'트라젠타',gen:'리나글립틴',grp:'당뇨약',role:'혈당을 조절하는 당뇨약',cat:'처방약',ing:{lina:5},comp:['리나글립틴 5mg'],al:['트라젠타','리나글립틴'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['dm'],food:'',note:'췌장염 병력이 있으면 알리세요',fix:1,o:3},
+{id:'amaryl',b:'아마릴정 2mg',s:'아마릴',gen:'글리메피리드',grp:'당뇨약',role:'혈당을 낮추는 당뇨약(저혈당 주의)',cat:'처방약',ing:{glime:2},comp:['글리메피리드 2mg'],al:['아마릴','글리메피리드'],dt:1,sl:['아침'],meal:'식전 또는 식사 직후 (매일 같은 때)',tags:['dm'],food:'술을 마시거나 식사를 거르면 저혈당이 올 수 있어요.',note:'식은땀·어지럼이 오면 당을 드세요. 간식 하나를 챙겨 두세요',fix:1,o:3},
+
+/* ── 만성질환: 고혈압 ── */
+{id:'novasc',b:'노바스크정 5mg',s:'노바스크',gen:'암로디핀',grp:'고혈압약',role:'혈압을 낮추는 고혈압약',cat:'처방약',ing:{amlo:5},comp:['암로디핀 5mg'],al:['노바스크','암로디핀'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['bpmed','bp_ccb'],food:'자몽주스는 피하는 편이 안전해요.',note:'발목 부종·얼굴 홍조가 흔해요. 심하면 의사에게',fix:1,o:3},
+{id:'amozaltan',b:'아모잘탄정 5/50mg',s:'아모잘탄',gen:'암로디핀·로사르탄',grp:'고혈압약',role:'혈압을 두 가지 방법으로 낮추는 고혈압약',cat:'처방약',ing:{amlo:5,losar:50},comp:['암로디핀 5mg','로사르탄칼륨 50mg'],al:['아모잘탄'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['bpmed','bp_ccb','bp_arb'],food:'',note:'임신 중에는 쓰지 않아요. 일어날 때 천천히',fix:1,o:3},
+{id:'exforge',b:'엑스포지정 5/80mg',s:'엑스포지',gen:'암로디핀·발사르탄',grp:'고혈압약',role:'혈압을 두 가지 방법으로 낮추는 고혈압약',cat:'처방약',ing:{amlo:5,valsar:80},comp:['암로디핀 5mg','발사르탄 80mg'],al:['엑스포지'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['bpmed','bp_ccb','bp_arb'],food:'',note:'임신 중에는 쓰지 않아요',fix:1,o:3},
+{id:'twinsta',b:'트윈스타정 40/5mg',s:'트윈스타',gen:'텔미사르탄·암로디핀',grp:'고혈압약',role:'혈압을 두 가지 방법으로 낮추는 고혈압약',cat:'처방약',ing:{telmi:40,amlo:5},comp:['텔미사르탄 40mg','암로디핀 5mg'],al:['트윈스타'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['bpmed','bp_arb','bp_ccb'],food:'',note:'임신 중에는 쓰지 않아요',fix:1,o:3},
+{id:'telmisartan',b:'텔미사르탄정 40mg',s:'텔미사르탄',gen:'텔미사르탄',grp:'고혈압약',role:'혈압을 낮추는 고혈압약',cat:'처방약',ing:{telmi:40},comp:['텔미사르탄 40mg'],al:['텔미사르탄'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['bpmed','bp_arb'],food:'',note:'임신 중에는 쓰지 않아요',fix:1,o:3},
+{id:'losartan',b:'로사르탄정 50mg',s:'로사르탄',gen:'로사르탄칼륨',grp:'고혈압약',role:'혈압을 낮추는 고혈압약',cat:'처방약',ing:{losar:50},comp:['로사르탄칼륨 50mg'],al:['로사르탄'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['bpmed','bp_arb'],food:'',note:'임신 중에는 쓰지 않아요',fix:1,o:3},
+{id:'concor',b:'콩코르정 5mg',s:'콩코르',gen:'비소프롤롤',grp:'고혈압약',role:'심장이 뛰는 힘을 줄여 혈압을 낮추는 약',cat:'처방약',ing:{bisop:5},comp:['비소프롤롤푸마르산염 5mg'],al:['콩코르','비소프롤롤'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['bpmed'],food:'',note:'맥박이 너무 느려지거나 숨이 차면 알리세요. 갑자기 끊지 마세요',fix:1,o:3},
+
+/* ── 혈전·항생제 ── */
+{id:'warfarin',b:'와파린정 2mg',s:'와파린',gen:'와파린나트륨',grp:'혈전예방약',role:'피가 굳지 않게 하는 항응고제',cat:'처방약',ing:{},comp:['와파린나트륨 2mg'],al:['와파린','쿠마딘','항응고제'],dt:1,sl:['저녁'],meal:'식사와 상관없음 (매일 같은 시간)',tags:['warfarin'],food:'시금치·케일·브로콜리 같은 비타민K 많은 채소를 갑자기 많이 늘리거나 줄이지 마세요.',note:'새 약·영양제는 반드시 먼저 상담',fix:1,o:2},
+{id:'plavix',b:'플라빅스정 75mg',s:'플라빅스',gen:'클로피도그렐',grp:'혈전예방약',role:'혈전을 막는 항혈소판제',cat:'처방약',ing:{},comp:['클로피도그렐 75mg'],al:['플라빅스','클로피도그렐'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:['antiplatelet'],food:'',note:'출혈이 잘 멎지 않을 수 있어요. 치과·수술 전에 꼭 알리세요',fix:1,o:3},
+{id:'cipro',b:'시프로플록사신정 500mg',s:'시프로플록사신',gen:'시프로플록사신',grp:'항생제',role:'세균 감염을 치료하는 항생제',cat:'처방약',ing:{},comp:['시프로플록사신 500mg'],al:['시프로플록사신','시프로','퀴놀론','항생제'],dt:2,sl:['아침','저녁'],meal:'식후',tags:['quinolone','antibiotic'],food:'우유·요거트 같은 유제품, 칼슘 강화 음료와 단독으로 먹지 마세요.',note:'처방 기간 끝까지 복용',fix:1,o:3},
+
+/* ── 영양제 ── */
+{id:'centrum',b:'센트룸 멀티비타민',s:'센트룸',gen:'종합비타민·미네랄',grp:'영양제',role:'비타민·미네랄을 채우는 종합비타민',cat:'영양제',ing:{vitD:25,vitA:800,zn:11},comp:['비타민D 25㎍(1,000IU)','비타민A 800㎍RAE','아연 11mg','비타민B군·C·E 등'],al:['센트룸','멀티비타민','centrum','센트룸멀티비타민'],dt:1,sl:['아침'],alt:['점심'],meal:'식후',tags:[],food:'',note:'제품마다 함량 차이가 커요',o:3},
+{id:'centrum_silver',b:'센트룸 실버 50+',s:'센트룸실버',gen:'종합비타민·미네랄(50세 이상)',grp:'영양제',role:'50세 이상용 종합비타민',cat:'영양제',ing:{vitD:25,zn:11},comp:['비타민D 25㎍','아연 11mg','비타민B군 등'],al:['센트룸실버','실버'],dt:1,sl:['아침'],alt:['점심'],meal:'식후',tags:[],food:'',note:'철분이 들어 있지 않은 제품이 많아요',o:3},
+{id:'impactamin',b:'임팩타민프리미엄정',s:'임팩타민',gen:'고함량 비타민B군',grp:'영양제',role:'피로 회복을 돕는 고함량 비타민B군',cat:'일반의약품',ing:{zn:15},comp:['벤포티아민(B1) 50mg','리보플라빈(B2) 50mg','피리독신(B6) 50mg','B12 50㎍','아연 15mg','비타민C 30mg 등'],al:['임팩타민','임팩타민프리미엄','비타민b'],dt:1,sl:['아침'],alt:['점심'],meal:'식후',tags:[],food:'',note:'소변이 노랗게 나오는 건 비타민B2 때문이에요',o:3},
+{id:'bemix',b:'비맥스 메타정',s:'비맥스메타',gen:'고함량 비타민B군',grp:'영양제',role:'피로 회복을 돕는 고함량 비타민B군',cat:'일반의약품',ing:{zn:30,mg:100},comp:['B1 100mg','B2 100mg','B6 100mg','B12 0.5mg','아연 30mg','마그네슘 100mg','UDCA 30mg 등'],al:['비맥스','비맥스메타'],dt:1,sl:['아침'],alt:['점심'],meal:'식후',tags:['mineral'],food:'',note:'',o:3},
+{id:'aronamin',b:'아로나민골드프리미엄정',s:'아로나민골드',gen:'비타민B군·E·D',grp:'영양제',role:'피로 회복을 돕는 비타민B군',cat:'일반의약품',ing:{vitD:5,mg:50},comp:['푸르설티아민(B1) 50mg','피리독살포스페이트(B6) 50mg','B2 15mg','B12 200㎍','비타민E 25IU','비타민D 5㎍','마그네슘 50mg 등'],al:['아로나민','아로나민골드'],dt:1,sl:['아침'],alt:['점심'],meal:'식후',tags:['mineral'],food:'',note:'',o:3},
+{id:'vitc_korea',b:'고려은단 비타민C 1000mg',s:'고려은단 비타민C',gen:'비타민C',grp:'영양제',role:'비타민C를 보충하는 영양제',cat:'영양제',ing:{vc:1000},comp:['비타민C 1,000mg'],al:['비타민c','비타민c1000','비타민씨','고려은단'],dt:1,sl:['아침'],alt:['점심','저녁'],meal:'식후',tags:['vitc'],food:'',note:'철분제와 같이 먹으면 철분 흡수에 도움',o:3},
+{id:'vitc_jong',b:'종근당 비타민C 1000mg',s:'종근당 비타민C',gen:'비타민C',grp:'영양제',role:'비타민C를 보충하는 영양제',cat:'영양제',ing:{vc:1000},comp:['비타민C 1,000mg'],al:['종근당비타민c'],dt:1,sl:['아침'],alt:['점심','저녁'],meal:'식후',tags:['vitc'],food:'',note:'',o:3},
+{id:'vitd1000',b:'비타민D 1000IU (25㎍)',s:'비타민D 1000',gen:'비타민D',grp:'영양제',role:'비타민D를 보충하는 영양제',cat:'영양제',ing:{vitD:25},comp:['비타민D 1,000IU (25㎍)'],al:['비타민d1000','비타민d1000iu'],dt:1,sl:['아침'],alt:['점심','저녁'],meal:'식사와 함께 (지용성)',tags:['vitd'],food:'',note:'',o:3},
+{id:'vitd2000',b:'비타민D 2000IU (50㎍)',s:'비타민D 2000',gen:'비타민D',grp:'영양제',role:'비타민D를 보충하는 영양제',cat:'영양제',ing:{vitD:50},comp:['비타민D 2,000IU (50㎍)'],al:['비타민d2000','비타민d2000iu','비타민d','비타민디','vitd'],dt:1,sl:['아침'],alt:['점심','저녁'],meal:'식사와 함께 (지용성)',tags:['vitd'],food:'',note:'',o:3},
+{id:'vitd5000',b:'비타민D 5000IU (125㎍)',s:'비타민D 5000',gen:'비타민D',grp:'영양제',role:'비타민D를 보충하는 고함량 영양제',cat:'영양제',ing:{vitD:125},comp:['비타민D 5,000IU (125㎍)'],al:['비타민d5000','비타민d5000iu'],dt:1,sl:['아침'],meal:'식사와 함께 (지용성)',tags:['vitd'],food:'',note:'고용량은 혈중 농도를 확인한 뒤 드세요',o:3},
+{id:'calmadi',b:'칼마디정(칼슘·마그네슘·비타민D)',s:'칼마디',gen:'칼슘·마그네슘·비타민D',grp:'영양제',role:'뼈에 필요한 칼슘·마그네슘·비타민D를 채우는 영양제',cat:'영양제',ing:{ca:500,mg:250,vitD:5},comp:['칼슘 500mg','마그네슘 250mg','비타민D 5㎍'],al:['칼마디','칼슘마그네슘','칼마그네슘','칼슘앤마그네슘','칼슘마그네슘비타민d'],dt:1,sl:['저녁'],alt:['취침','점심','아침'],meal:'식후',tags:['calcium','magnesium','mineral'],food:'철분제·갑상선약과는 2~4시간 간격을 두세요.',note:'',o:3},
+{id:'calcium',b:'칼슘정 500mg',s:'칼슘',gen:'칼슘',grp:'영양제',role:'칼슘을 보충하는 영양제',cat:'영양제',ing:{ca:500},comp:['칼슘 500mg'],al:['칼슘','칼슘제','종근당칼슘'],dt:1,sl:['저녁'],alt:['점심','아침'],meal:'식후',tags:['calcium','mineral'],food:'철분제·갑상선약과는 시간을 나눠 드세요.',note:'',o:3},
+{id:'mag300',b:'마그네슘 300mg',s:'마그네슘 300',gen:'마그네슘',grp:'영양제',role:'마그네슘을 보충하는 영양제',cat:'영양제',ing:{mg:300},comp:['마그네슘 300mg'],al:['마그네슘300'],dt:1,sl:['취침'],alt:['저녁'],meal:'식후 또는 취침 전',tags:['magnesium','mineral'],food:'설사가 나면 양을 줄이거나 상담하세요.',note:'',o:3},
+{id:'mag400',b:'마그네슘 400mg',s:'마그네슘 400',gen:'마그네슘',grp:'영양제',role:'마그네슘을 보충하는 영양제',cat:'영양제',ing:{mg:400},comp:['마그네슘 400mg'],al:['마그네슘','마그네슘400'],dt:1,sl:['취침'],alt:['저녁'],meal:'식후 또는 취침 전',tags:['magnesium','mineral'],food:'설사가 나면 양을 줄이거나 상담하세요.',note:'',o:3},
+{id:'omega3',b:'알티지 오메가3 1000mg',s:'오메가3',gen:'EPA·DHA',grp:'영양제',role:'혈중 지질 관리를 돕는 오메가3',cat:'영양제',ing:{o3:1000},comp:['EPA·DHA 합계 약 1,000mg'],al:['오메가3','오메가쓰리','rtg오메가3','알티지오메가3'],dt:1,sl:['저녁'],alt:['점심','아침'],meal:'식후 (기름진 식사와 함께)',tags:['omega3'],food:'',note:'출혈이 잘 멎지 않으면 양을 줄이고 상담하세요',o:3},
+{id:'milkthistle',b:'밀크씨슬(실리마린 130mg)',s:'밀크씨슬',gen:'실리마린',grp:'영양제',role:'간 건강 관리를 돕는 영양제',cat:'영양제',ing:{},comp:['실리마린 130mg'],al:['밀크씨슬','실리마린'],dt:1,sl:['저녁'],alt:['점심'],meal:'식후',tags:[],food:'',note:'',o:3},
+{id:'lutein',b:'루테인 20mg',s:'루테인',gen:'루테인',grp:'영양제',role:'눈 건강(황반)을 돕는 영양제',cat:'영양제',ing:{},comp:['루테인 20mg'],al:['루테인','지아잔틴'],dt:1,sl:['아침'],meal:'식후 (지용성)',tags:[],food:'',note:'',o:3},
+{id:'feroba',b:'훼로바-유서방정(철 80mg)',s:'훼로바',gen:'철분',grp:'영양제',role:'철분을 보충하는 빈혈 관리 영양제',cat:'일반의약품',ing:{feRx:80},comp:['건조황산제일철 256mg (철 80mg)'],al:['훼로바','훼로바유','철분제','철분'],dt:1,sl:['점심'],alt:['저녁','아침'],meal:'식후',tags:['iron','mineral'],food:'커피·녹차·홍차는 1~2시간 간격을 두세요. 비타민C와는 같이 먹어도 좋아요.',note:'변비·검은 변이 흔해요. 처방 철분제는 처방 용량대로',o:2},
+{id:'iron_generic',b:'철분 영양제(철 40mg 대표)',s:'철분영양제',gen:'철분',grp:'영양제',role:'철분을 보충하는 영양제',cat:'영양제',ing:{fe:40},comp:['철 40mg (제품별로 다름)'],al:['철분영양제'],dt:1,sl:['점심'],alt:['저녁','아침'],meal:'식사 사이 또는 식후',tags:['iron','mineral'],food:'커피·녹차와는 1~2시간 간격을 두세요.',note:'변이 검게 나올 수 있어요',o:2},
+{id:'folate',b:'엽산 400㎍',s:'엽산',gen:'엽산',grp:'영양제',role:'엽산을 보충하는 영양제',cat:'영양제',ing:{folic:400},comp:['엽산 400㎍'],al:['엽산','폴산'],dt:1,sl:['아침'],meal:'식사와 상관없음',tags:[],food:'',note:'임신 준비 중이면 400~800㎍을 권장해요',o:3},
+{id:'lactofit',b:'락토핏 생유산균',s:'락토핏',gen:'유산균',grp:'영양제',role:'장내 유익균을 보충하는 유산균',cat:'영양제',ing:{},comp:['유산균(프로바이오틱스)'],al:['락토핏','생유산균'],dt:1,sl:['아침'],alt:['점심','취침'],meal:'제품 라벨 확인 (보통 식후)',tags:['probiotic'],food:'뜨거운 물·음료와 함께 먹지 마세요. 열에 약해요.',note:'',o:2},
+{id:'probiotic',b:'유산균(프로바이오틱스)',s:'유산균',gen:'유산균',grp:'영양제',role:'장내 유익균을 보충하는 유산균',cat:'영양제',ing:{},comp:['유산균(프로바이오틱스)'],al:['유산균','프로바이오틱스'],dt:1,sl:['아침'],alt:['점심','취침'],meal:'제품 라벨 확인 (보통 식후)',tags:['probiotic'],food:'뜨거운 물과 함께 먹지 마세요.',note:'',o:2},
+{id:'multivit',b:'종합비타민(대표값)',s:'종합비타민',gen:'종합비타민·미네랄',grp:'영양제',role:'비타민·미네랄을 채우는 종합비타민',cat:'영양제',ing:{vitD:25,vitA:800,zn:11},comp:['비타민D 25㎍','비타민A 800㎍RAE','아연 11mg (제품별로 다름)'],al:['종합비타민'],dt:1,sl:['아침'],alt:['점심'],meal:'식후',tags:[],food:'',note:'제품마다 함량 차이가 커요',o:3},
+{id:'zinc',b:'아연 15mg',s:'아연',gen:'아연',grp:'영양제',role:'아연을 보충하는 영양제',cat:'영양제',ing:{zn:15},comp:['아연 15mg'],al:['아연'],dt:1,sl:['저녁'],meal:'식후',tags:[],food:'',note:'오래 고용량을 먹으면 구리 부족이 올 수 있어요',o:3},
+{id:'bcomplex',b:'비타민B 컴플렉스',s:'비타민B군',gen:'비타민B군',grp:'영양제',role:'비타민B군을 보충하는 영양제',cat:'영양제',ing:{},comp:['비타민B1·B2·B6·B12 등'],al:['비타민b군','비타민b컴플렉스'],dt:1,sl:['아침'],meal:'식후',tags:[],food:'',note:'',o:3}
 ];
+const DRUGS=CATALOG.map(x=>({
+  id:x.id, brand:x.b, shortName:x.s||x.b, gen:x.gen, grp:x.grp, role:x.role, cat:x.cat,
+  name:x.b+' ('+x.comp.join(' + ')+')', alias:x.al||[], ing:x.ing||{}, comp:x.comp,
+  dt:x.dt||1, slots:x.sl||['아침'], alt:x.alt||[], meal:x.meal||'식사와 상관없음', tags:x.tags||[],
+  food:x.food||'', note:x.note||'', asNeeded:!!x.need, fixed:!!x.fix, ord:(x.o==null?3:x.o)
+}));
 const DB=Object.fromEntries(DRUGS.map(d=>[d.id,d]));
 
 /* 성분별 하루 기준(대표값). 확인 필요: 제출 전 약사 검수 권장 */
 const LIM={
  apap:{name:'아세트아미노펜',ul:4000,unit:'mg',basis:'성인 1일 최대 용량',dupMin:'caution',tip:'아세트아미노펜이 든 제품은 하나만 남기세요. 감기약은 성분표에서 "아세트아미노펜"을 꼭 확인하세요.'},
- ibu:{name:'이부프로펜',ul:1200,unit:'mg',basis:'일반의약품 1일 최대',tip:'이부프로펜이 든 제품은 하나만 쓰세요.'},
- vitD:{name:'비타민D',ul:100,unit:'㎍',basis:'1일 상한 섭취량(장기 기준)',iu:40,tip:'영양제 하나로 줄이거나 제품 함량을 다시 확인하세요.'},
- vitA:{name:'비타민A',ul:3000,unit:'㎍RAE',basis:'1일 상한 섭취량',tip:'비타민A가 든 제품이 겹치지 않게 하세요.'},
- zn:{name:'아연',ul:35,unit:'mg',basis:'1일 상한 섭취량',tip:'아연이 든 제품이 겹치지 않게 하세요.'},
- fe:{name:'철분',ul:45,unit:'mg',basis:'1일 상한 섭취량',tip:'철분 함량을 라벨에서 확인하세요.'},
- ca:{name:'칼슘',ul:2500,unit:'mg',basis:'1일 상한 섭취량',tip:'칼슘이 든 제품을 하나로 합치세요.'},
- mg:{name:'마그네슘(보충제)',ul:350,unit:'mg',basis:'보충제 1일 상한 섭취량',tip:'마그네슘이 든 제품을 하나만 남기세요. 설사나 복통이 나타날 수 있어요.'},
- vc:{name:'비타민C',ul:2000,unit:'mg',basis:'1일 상한 섭취량',tip:'고용량은 속이 불편할 수 있어요.'}
+ caf:{name:'카페인',ul:400,unit:'mg',basis:'성인 1일 섭취 권장 상한',dupMin:'caution',tip:'카페인이 든 약·커피·에너지드링크를 합쳐 400mg을 넘기지 마세요. 잠들기 어려울 수 있어요.'},
+ ibu:{name:'이부프로펜',ul:1200,unit:'mg',basis:'일반의약품 1일 최대',dupMin:'caution',tip:'이부프로펜이 든 제품은 하나만 쓰세요.'},
+ nap:{name:'나프록센',ul:1000,unit:'mg',basis:'1일 최대(처방 용량 포함)',dupMin:'caution',tip:'나프록센이 든 제품은 하나만 쓰세요.'},
+ dexibu:{name:'덱시부프로펜',ul:900,unit:'mg',basis:'1일 최대',dupMin:'caution',tip:'덱시부프로펜이 든 제품은 하나만 쓰세요.'},
+ loxo:{name:'록소프로펜',ul:180,unit:'mg',basis:'1일 최대',dupMin:'caution',tip:'록소프로펜이 든 제품은 하나만 쓰세요.'},
+ asa:{name:'아스피린(아세틸살리실산)',ul:4000,unit:'mg',basis:'진통·해열 용량 기준 1일 최대',dupMin:'caution',tip:'저용량 아스피린은 임의로 끊지 말고, 진통제를 더할 때는 의사·약사에게 확인하세요.'},
+ atorva:{name:'아토르바스타틴',ul:80,unit:'mg',basis:'1일 최대',dupMin:'caution',tip:'같은 스타틴 계열이 겹치면 근육통 위험이 커져요. 처방을 확인하세요.'},
+ rosuva:{name:'로수바스타틴',ul:40,unit:'mg',basis:'1일 최대',dupMin:'caution',tip:'같은 스타틴 계열이 겹치면 근육통 위험이 커져요.'},
+ ezeti:{name:'에제티미브',ul:10,unit:'mg',basis:'1일 최대',dupMin:'caution',tip:'에제티미브가 겹치면 하나만 남기세요.'},
+ met:{name:'메트포르민',ul:2550,unit:'mg',basis:'1일 최대(제품·적응증에 따라 다름)',dupMin:'danger',tip:'메트포르민은 제품이 달라도 같은 성분이에요. 한 가지만 남기세요.'},
+ sita:{name:'시타글립틴',ul:100,unit:'mg',basis:'1일 최대',dupMin:'danger',tip:'자누비아·자누메트는 같은 DPP-4 계열이에요. 함께 쓰지 않아요.'},
+ dapa:{name:'다파글리플로진',ul:10,unit:'mg',basis:'1일 최대',dupMin:'danger',tip:'같은 SGLT2 계열이 겹치면 탈수·감염 위험이 커져요.'},
+ lina:{name:'리나글립틴',ul:5,unit:'mg',basis:'1일 최대',dupMin:'danger',tip:'DPP-4 계열이 겹치지 않게 처방을 확인하세요.'},
+ glime:{name:'글리메피리드',ul:8,unit:'mg',basis:'1일 최대',dupMin:'danger',tip:'저혈당 위험이 커져요. 처방을 확인하세요.'},
+ amlo:{name:'암로디핀',ul:10,unit:'mg',basis:'1일 최대',dupMin:'danger',tip:'노바스크·아모잘탄·엑스포지에 같은 성분이 들어 있어요. 하나만 남기세요.'},
+ losar:{name:'로사르탄',ul:100,unit:'mg',basis:'1일 최대',dupMin:'danger',tip:'같은 ARB 계열 혈압약이 겹치지 않게 하세요.'},
+ valsar:{name:'발사르탄',ul:320,unit:'mg',basis:'1일 최대',dupMin:'danger',tip:'같은 ARB 계열 혈압약이 겹치지 않게 하세요.'},
+ telmi:{name:'텔미사르탄',ul:80,unit:'mg',basis:'1일 최대',dupMin:'danger',tip:'같은 ARB 계열 혈압약이 겹치지 않게 하세요.'},
+ bisop:{name:'비소프롤롤',ul:10,unit:'mg',basis:'1일 최대',dupMin:'caution',tip:'맥박이 지나치게 느려지면 상담하세요.'},
+ vitD:{name:'비타민D',ul:100,unit:'㎍',basis:'1일 상한 섭취량(장기 기준)',iu:40,dupMin:'caution',tip:'영양제 하나로 줄이거나 제품 함량을 다시 확인하세요.'},
+ vitA:{name:'비타민A',ul:3000,unit:'㎍RAE',basis:'1일 상한 섭취량',dupMin:'caution',tip:'비타민A가 든 제품이 겹치지 않게 하세요.'},
+ zn:{name:'아연',ul:35,unit:'mg',basis:'1일 상한 섭취량',dupMin:'caution',tip:'아연이 든 제품이 겹치지 않게 하세요. 오래 고용량은 구리 부족을 부를 수 있어요.'},
+ vc:{name:'비타민C',ul:2000,unit:'mg',basis:'1일 상한 섭취량',dupMin:'info',tip:'고용량은 속이 불편할 수 있어요.'},
+ fe:{name:'철분',ul:45,unit:'mg',basis:'보충제 1일 상한(처방 철분제는 처방 용량 별도)',dupMin:'caution',tip:'철분 영양제는 하나만 남기세요. 처방 철분제는 처방 용량대로 드세요.'},
+ feRx:{name:'철분(처방·고함량)',ul:200,unit:'mg',basis:'치료용 철분제 1일 최대',dupMin:'caution',tip:'처방 철분제는 처방 용량대로 드세요. 일반 철분 영양제와 겹쳐 먹지 마세요.'},
+ ca:{name:'칼슘',ul:2500,unit:'mg',basis:'1일 상한 섭취량',dupMin:'caution',tip:'칼슘이 든 제품을 하나로 합치세요.'},
+ mg:{name:'마그네슘(보충제)',ul:350,unit:'mg',basis:'보충제 1일 상한 섭취량',dupMin:'caution',tip:'마그네슘이 든 제품을 하나만 남기세요. 설사나 복통이 나타날 수 있어요.'},
+ o3:{name:'오메가3(EPA+DHA)',ul:3000,unit:'mg',basis:'일반적 상한(참고)',dupMin:'info',tip:'오메가3가 든 제품이 여러 개면 하나로 줄이세요.'},
+ folic:{name:'엽산',ul:1000,unit:'㎍',basis:'합성 엽산 1일 상한 섭취량',dupMin:'info',tip:'엽산이 겹치면 함량을 확인하세요.'}
 };
 
 /* 병용 규칙. sep=시간대를 나눠서 해결, pause=시간표로 해결 불가 */
@@ -170,7 +286,7 @@ const SEV_LABEL={danger:'위험',caution:'주의',info:'참고',good:'좋은 조
 
 /* ===================== 2) 분석 엔진 (규칙 기반, 판정은 항상 여기서) ===================== */
 const fmt=n=>Number.isInteger(n)?n.toLocaleString('ko-KR'):(Math.round(n*10)/10).toLocaleString('ko-KR');
-const shortName=d=>d.name.replace(/\s*\(.*$/,'');
+const shortName=d=>d.shortName||d.brand;
 const namesOf=a=>a.map(shortName).join('·');
 
 function analyze(items){
@@ -189,12 +305,17 @@ function analyze(items){
         why:`${namesOf(t.src)}에 모두 ${L.name}이(가) 들어 있어요. 하루 합계는 약 ${sumTxt}로, ${L.basis} ${fmt(L.ul)}${L.unit}의 ${Math.round(ratio*100)}%예요.`,
         tip:L.tip,drugs:t.src.map(x=>x.id)});
     }else if(ratio>=1){
-      findings.push({sev:'danger',kind:'과다 섭취',title:`${L.name} 상한 초과`,why:`하루 합계 약 ${sumTxt}로 ${L.basis}을 넘어요.`,tip:L.tip,drugs:t.src.map(x=>x.id)});
+      findings.push({sev:ratio>=1.5?'danger':'caution',kind:'과다 섭취',title:`${L.name} ${ratio>=1.5?'상한 초과':'상한 근접'}`,why:`하루 합계 약 ${sumTxt}로 ${L.basis} ${fmt(L.ul)}${L.unit}의 ${Math.round(ratio*100)}%예요.`,tip:L.tip,drugs:t.src.map(x=>x.id)});
     }
   });
   // (b) 성분이 아닌 계열 중복
-  const cls=[['nsaid_nonasa','소염진통제(NSAID) 중복','이부프로펜과 나프록센은 같은 계열이라 같이 먹으면 위장 출혈·신장 부담이 커져요.','한 가지만 쓰세요.','danger'],
-             ['antihist','졸음 유발 성분 중복','항히스타민 성분이 겹쳐 졸음이 심해질 수 있어요.','같은 시간에 먹지 말고, 운전 전에는 피하세요.','caution']];
+  const cls=[['nsaid_nonasa','소염진통제(NSAID) 중복','이부프로펜·나프록센·덱시부프로펜은 같은 계열이라 같이 먹으면 위장 출혈·신장 부담이 커져요.','한 가지만 쓰세요.','danger'],
+             ['antihist','졸음 유발 성분 중복','항히스타민 성분이 겹쳐 졸음이 심해질 수 있어요.','같은 시간에 먹지 말고, 운전 전에는 피하세요.','caution'],
+             ['bp_arb','같은 계열 혈압약(ARB) 중복','로사르탄·텔미사르탄·발사르탄은 같은 계열이라 함께 쓰지 않아요.','처방을 확인하고 한 가지만 남기세요.','danger'],
+             ['bp_ccb','같은 계열 혈압약(칼슘차단제) 중복','암로디핀이 겹치면 어지럼·발목 부종이 심해질 수 있어요.','처방을 확인하세요.','caution'],
+             ['dpp4','같은 계열 당뇨약(DPP-4) 중복','자누비아·자누메트·트라젠타는 같은 계열이라 함께 쓰지 않아요.','처방을 확인하세요.','danger'],
+             ['statin','스타틴 계열 중복','같은 계열 고지혈증약이 겹치면 근육통·간 부담이 커질 수 있어요.','처방을 확인하세요.','caution'],
+             ['iron','철분제 중복','철분이 든 제품이 겹치면 변비·속쓰림이 심해지고 철이 과해질 수 있어요.','철분제는 한 가지만 남기세요.','caution']];
   cls.forEach(([tag,title,why,tip,sev])=>{const m=list.filter(d=>d.tags.includes(tag));if(m.length>=2)findings.push({sev,kind:'겹치는 계열',title,why:`${namesOf(m)}: ${why}`,tip,drugs:m.map(x=>x.id)});});
   // (c) 병용 규칙
   PAIRS.forEach(r=>{
@@ -233,7 +354,10 @@ const Summarizer={
   rule(res){
     const {counts:c,list,findings}=res;
     const bad=findings.filter(f=>f.sev==='danger'||f.sev==='caution').slice(0,3);
-    let head=`약·영양제 ${list.length}가지를 살펴봤어요. 위험 ${c.danger}건, 주의 ${c.caution}건, 참고 ${c.info}건이 있어요.`;
+    const CHRONIC=['당뇨약','고혈압약','고지혈증약','갑상선약','혈전예방약'];
+    const grp={};list.forEach(d=>{if(CHRONIC.includes(d.grp))grp[d.grp]=(grp[d.grp]||0)+1;});
+    const gTxt=Object.keys(grp).length?' 이 중 '+Object.entries(grp).map(([k,v])=>`${k} ${v}가지`).join(', ')+'가 들어 있어요.':'' ;
+    let head=`약·영양제 ${list.length}가지를 살펴봤어요.${gTxt} 위험 ${c.danger}건, 주의 ${c.caution}건, 참고 ${c.info}건이 있어요.`;
     if(!bad.length)return head+' 지금 목록에서는 크게 걸리는 조합이 없어요.';
     return head+' 먼저 이것부터 확인하세요: '+bad.map((f,i)=>`${i+1}) ${f.title}`).join(' ')+'.';
   },
@@ -252,7 +376,7 @@ const Summarizer={
 
 /* ===================== 4) 입력 파서 ===================== */
 const norm=s=>s.toLowerCase().replace(/[\s·\-_()\[\]\/]/g,'');
-const ALIASES=[];DRUGS.forEach(d=>d.alias.forEach(a=>ALIASES.push({k:norm(a),id:d.id})));
+const ALIASES=[];DRUGS.forEach(d=>[d.brand,d.shortName,...d.alias].forEach(a=>ALIASES.push({k:norm(a),id:d.id})));
 ALIASES.sort((a,b)=>b.k.length-a.k.length);
 function parse(text){
   const ids=[],unknown=[];
@@ -265,8 +389,8 @@ function parse(text){
 
 /* ===================== 5) 화면 ===================== */
 const SCEN=[
- {key:'cold',label:'감기 + 영양제',lines:['타이레놀 500mg','종합감기약','이부프로펜','종합비타민','비타민D 2000IU','칼슘 비타민D','철분제','비타민C 1000','오메가3']},
- {key:'parents',label:'부모님 약통',lines:['레보티록신','저용량 아스피린','아토르바스타틴','칼슘 마그네슘','제산제','이부프로펜','마그네슘 300']},
+ {key:'cold',label:'감기 + 영양제',lines:['타이레놀 500mg','판피린큐','부루펜정 200mg','종합비타민','비타민D 2000IU','칼마디','훼로바-유','비타민C 1000mg','오메가3']},
+ {key:'parents',label:'부모님 약통(혈압·당뇨)',lines:['씬지로이드 0.05mg','아스피린프로텍트 100mg','리피토정 20mg','노바스크정 5mg','메트포르민정 500mg','칼마디정','겔포스','이부프로펜']},
  {key:'abx',label:'항생제 처방 중',lines:['시프로플록사신','유산균','철분제','종합비타민','칼슘 마그네슘']}
 ];
 let state=[],lastRes=null,llmText=null;
@@ -285,15 +409,23 @@ function run(){
 }
 function renderItems(){
   $('#cnt').textContent=state.length?`(${state.length})`:'';
-  $('#items').innerHTML=state.map((it,i)=>{const d=DB[it.id];return `<li class="flex items-center gap-2 border rounded-xl p-2" style="border-color:var(--line)">
-    <div class="min-w-0 grow"><div class="text-sm font-bold leading-snug">${esc(d.name)}</div><div class="text-xs muted">${d.cat}${d.asNeeded?' · 필요 시':''}</div></div>
-    <div class="flex items-center gap-1 shrink-0">
-      <button class="step" data-act="dec" data-i="${i}" aria-label="${esc(shortName(d))} 횟수 줄이기">−</button>
-      <span class="num text-sm font-bold w-9 text-center">${it.times}회</span>
-      <button class="step" data-act="inc" data-i="${i}" aria-label="${esc(shortName(d))} 횟수 늘리기">+</button>
-      <button class="step" data-act="del" data-i="${i}" aria-label="${esc(shortName(d))} 빼기">×</button>
+  $('#items').innerHTML=state.map((it,i)=>{const d=DB[it.id];return `<li class="border rounded-xl p-2" style="border-color:var(--line)">
+    <div class="flex items-start gap-2">
+      <div class="min-w-0 grow">
+        <div class="text-sm font-bold leading-snug">${esc(d.brand)}</div>
+        <div class="mt-1"><span class="role-badge">${esc(d.role)}</span></div>
+        <div class="ing-line mt-1">성분: ${d.comp.map(x=>`<span class="ing-badge">${esc(x)}</span>`).join(' ')}</div>
+        <div class="text-xs muted mt-1">${d.cat}${d.asNeeded?' · 필요 시':''}</div>
+      </div>
+      <div class="flex items-center gap-1 shrink-0">
+        <button class="step" data-act="dec" data-i="${i}" aria-label="${esc(d.brand)} 횟수 줄이기">−</button>
+        <span class="num text-sm font-bold w-9 text-center">${it.times}회</span>
+        <button class="step" data-act="inc" data-i="${i}" aria-label="${esc(d.brand)} 횟수 늘리기">+</button>
+        <button class="step" data-act="del" data-i="${i}" aria-label="${esc(d.brand)} 빼기">×</button>
+      </div>
     </div></li>`;}).join('');
 }
+
 function sevTag(s){return `<span class="tag sev-${s}">${SEV_LABEL[s]}</span>`;}
 function render(){
   const r=lastRes,c=r.counts;
@@ -306,16 +438,21 @@ function render(){
      <p class="mt-1 text-sm leading-relaxed">${esc(f.why)}</p>
      <p class="mt-2 text-sm leading-relaxed font-semibold" style="color:var(--acc)">이렇게 하세요 · <span style="color:var(--ink);font-weight:600">${esc(f.tip)}</span></p>
    </article>`).join(''):`<div class="card p-5"><p class="font-bold">걸리는 조합이 없어요.</p><p class="muted text-sm mt-1">그래도 새 약을 추가하기 전에는 약사에게 확인하세요.</p></div>`;
+  const roleChips=r.list.map(d=>`<span class="role-badge">${esc(d.shortName)} · ${esc(d.role)}</span>`).join('');
   const moved=r.list.filter(d=>d.moves.length);
   const slots=S.map(s=>{const m=SLOT_META[s],arr=r.sched[s];
     const rows=arr.length?arr.map(d=>{
       const mv=d.moves.find(x=>x.to===s);
-      return `<div class="pill-row"><div class="flex flex-wrap items-center gap-1.5"><span class="font-bold text-sm">${esc(shortName(d))}</span>
+      return `<div class="pill-row"><div class="flex flex-wrap items-center gap-1.5"><span class="font-bold text-sm">${esc(d.brand)}</span>
         ${d.asNeeded?'<span class="tag sev-info">필요 시</span>':''}${mv?'<span class="tag sev-good">자동 조정</span>':''}${d.flags.includes('pause')?'<span class="tag sev-danger">복용 상담 필요</span>':''}${d.flags.includes('conflict')?'<span class="tag sev-caution">간격 확인</span>':''}</div>
-        <div><span class="meal">${esc(d.meal)}</span></div>${d.note?`<div class="text-xs muted">${esc(d.note)}</div>`:''}</div>`;}).join(''):`<div class="p-4 text-sm muted">이 시간에는 먹을 약이 없어요.</div>`;
+        <div class="mt-1"><span class="role-badge">${esc(d.role)}</span></div>
+        <div class="ing-line mt-1">성분: ${d.comp.map(x=>`<span class="ing-badge">${esc(x)}</span>`).join(' ')}</div>
+        <div class="mt-1"><span class="meal">${esc(d.meal)}</span></div>${d.note?`<div class="text-xs muted" style="margin-top:.15rem">${esc(d.note)}</div>`:''}</div>`;}).join(''):`<div class="p-4 text-sm muted">이 시간에는 먹을 약이 없어요.</div>`;
     return `<div class="slot"><div class="slot-h"><span style="color:var(--acc)">${ICON[s]}</span><div><div class="font-extrabold">${SLOT_LABEL[s]}</div><div class="text-xs muted num">${m.h} · ${m.d}</div></div></div>${rows}</div>`;}).join('');
-  const movedTxt=moved.length?`<div class="card p-4 mt-3 text-sm"><b>자동으로 시간을 나눴어요.</b><ul class="mt-1 grid gap-1">${moved.flatMap(d=>d.moves.map(m=>`<li>${esc(shortName(d))}: ${SLOT_LABEL[m.from]} → ${SLOT_LABEL[m.to]} <span class="muted">(${esc(m.why)}를 피하려고)</span></li>`)).join('')}</ul></div>`:'';
-  const food=r.list.map(d=>`<article class="card p-4"><h3 class="font-extrabold text-sm leading-snug">${esc(d.name)}</h3>
+  const movedTxt=moved.length?`<div class="card p-4 mt-3 text-sm"><b>자동으로 시간을 나눴어요.</b><ul class="mt-1 grid gap-1">${moved.flatMap(d=>d.moves.map(m=>`<li>${esc(d.brand)}: ${SLOT_LABEL[m.from]} → ${SLOT_LABEL[m.to]} <span class="muted">(${esc(m.why)}를 피하려고)</span></li>`)).join('')}</ul></div>`:'';
+  const food=r.list.map(d=>`<article class="card p-4"><h3 class="font-extrabold text-sm leading-snug">${esc(d.brand)}</h3>
+     <div class="mt-1.5"><span class="role-badge">${esc(d.role)}</span></div>
+     <div class="ing-line mt-1.5">성분: ${d.comp.map(x=>`<span class="ing-badge">${esc(x)}</span>`).join(' ')}</div>
      <dl class="mt-2 grid gap-1 text-sm"><div class="flex gap-2"><dt class="font-bold shrink-0 w-14" style="color:var(--acc)">먹는 때</dt><dd>${esc(d.meal)}</dd></div>
      ${d.food?`<div class="flex gap-2"><dt class="font-bold shrink-0 w-14" style="color:var(--warn)">피할 것</dt><dd>${esc(d.food)}</dd></div>`:''}
      ${d.note?`<div class="flex gap-2"><dt class="font-bold shrink-0 w-14 muted">참고</dt><dd>${esc(d.note)}</dd></div>`:''}</dl></article>`).join('');
@@ -325,22 +462,25 @@ function render(){
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">${stat('danger',c.danger)}${stat('caution',c.caution)}${stat('info',c.info)}${stat('good',c.good)}</div>
     <p id="sumtxt" class="mt-4 leading-relaxed">${esc(summary)}</p>
     <p class="text-xs muted mt-2">${engine}</p>
+    <h3 class="text-sm font-extrabold mt-4">이 약은 무슨 역할을 하나요?</h3>
+    <div class="flex flex-wrap gap-1.5 mt-1.5">${roleChips}</div>
   </section>
   <section aria-labelledby="h-f"><h2 id="h-f" class="text-lg font-extrabold mb-3">2. 겹치는 성분 · 같이 먹으면 안 되는 조합</h2><div class="grid gap-3">${finds}</div></section>
   <section aria-labelledby="h-t"><div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h2 id="h-t" class="text-lg font-extrabold">3. 하루 복용 시간표</h2><button id="copy" class="btn text-sm">시간표 복사</button></div>
     <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">${slots}</div>${movedTxt}<p id="copymsg" class="text-sm muted mt-2" role="status"></p></section>
-  <section aria-labelledby="h-e"><h2 id="h-e" class="text-lg font-extrabold mb-3">4. 먹는 법과 피할 음식</h2><div class="grid gap-3 md:grid-cols-2">${food}</div></section>`;
+  <section aria-labelledby="h-e"><h2 id="h-e" class="text-lg font-extrabold mb-3">4. 약마다 역할·성분·먹는 법</h2><div class="grid gap-3 md:grid-cols-2">${food}</div></section>`;
 }
+
 function timetableText(){
   if(!lastRes)return '';
-  return '[약통 정리 복용 시간표]\n'+S.map(s=>`\n${SLOT_LABEL[s]} (${SLOT_META[s].h})\n`+(lastRes.sched[s].length?lastRes.sched[s].map(d=>`- ${shortName(d)} / ${d.meal}`).join('\n'):'- 없음')).join('\n')+'\n\n참고용입니다. 처방약은 의사·약사와 상담하세요.';
+  return '[약통 정리 복용 시간표]\n'+S.map(s=>`\n${SLOT_LABEL[s]} (${SLOT_META[s].h})\n`+(lastRes.sched[s].length?lastRes.sched[s].map(d=>`- ${d.brand} [성분: ${d.comp.join(', ')}] / ${d.meal}`).join('\n'):'- 없음')).join('\n')+'\n\n참고용입니다. 처방약은 의사·약사와 상담하세요.';
 }
 function setItems(ids){state=ids.map(id=>({id,times:DB[id].dt}));}
 function loadScenario(sc){$('#txt').value=sc.lines.join('\n');const p=parse($('#txt').value);$('#unk').textContent='';setItems(p.ids);run();}
 
 /* 이벤트 */
 $('#scen').innerHTML=SCEN.map((s,i)=>`<button class="chip" data-sc="${i}">${s.label}</button>`).join('');
-$('#pick').innerHTML='<option value="">약·영양제 고르기</option>'+['처방약','일반의약품','영양제'].map(g=>`<optgroup label="${g}">${DRUGS.filter(d=>d.cat===g).map(d=>`<option value="${d.id}">${esc(shortName(d))}</option>`).join('')}</optgroup>`).join('');
+$('#pick').innerHTML='<option value="">약·영양제 고르기</option>'+['처방약','일반의약품','영양제'].map(g=>`<optgroup label="${g}">${DRUGS.filter(d=>d.cat===g).map(d=>`<option value="${d.id}">${esc(d.brand)} — ${esc(d.comp.join(' + '))}</option>`).join('')}</optgroup>`).join('');
 $('#demo').onclick=()=>loadScenario(SCEN[0]);
 $('#scen').onclick=e=>{const b=e.target.closest('[data-sc]');if(b)loadScenario(SCEN[+b.dataset.sc]);};
 $('#run').onclick=()=>{const p=parse($('#txt').value);$('#unk').textContent=p.unknown.length?`인식하지 못한 항목: ${p.unknown.join(', ')} — 아래 목록에서 골라 추가해 주세요.`:'';setItems(p.ids);run();};
@@ -356,6 +496,36 @@ $('#llm-go').onclick=async()=>{const m=$('#llm-msg');if(!lastRes){m.textContent=
   try{llmText=await Summarizer.llm(lastRes,cfg);render();m.textContent='LLM 요약을 적용했어요.';}
   catch(err){llmText=null;m.textContent='연결하지 못해 내장 요약을 유지합니다. 이 공개 데모는 외부 통신이 막혀 있을 수 있고, 내려받아 직접 열면 동작합니다. ('+err.message+')';}};
 $('#big').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);document.documentElement.style.fontSize=on?'19px':'';};
+
+/* 제품명·성분명 검색 */
+const SEARCH=DRUGS.map(d=>({d,key:norm([d.brand,d.shortName,d.gen,d.alias.join(' '),d.comp.join(' '),d.role].join(' '))}));
+function findDrugs(q){
+  const n=norm(q); if(!n)return [];
+  const hit=SEARCH.filter(x=>x.key.includes(n)).map(x=>x.d);
+  return hit.sort((a,b)=>((norm(b.shortName).startsWith(n)?1:0)-(norm(a.shortName).startsWith(n)?1:0))||a.brand.localeCompare(b.brand,'ko')).slice(0,8);
+}
+function addDrug(id){
+  if(!DB[id])return;
+  if(state.some(s=>s.id===id)){$('#unk').textContent='이미 목록에 있어요: '+DB[id].brand;return;}
+  $('#unk').textContent='';state.push({id,times:DB[id].dt});run();
+}
+const qBox=$('#quick'),sugBox=$('#sug');
+function drawSug(){
+  const list=findDrugs(qBox.value);
+  if(!list.length){sugBox.hidden=true;qBox.setAttribute('aria-expanded','false');sugBox.innerHTML='';return;}
+  sugBox.innerHTML=list.map(d=>`<button type="button" class="sug-item" role="option" data-id="${d.id}"><span class="sb">${esc(d.brand)}</span><span class="role-badge" style="align-self:flex-start">${esc(d.role)}</span><span class="ing-line">성분: ${esc(d.comp.join(' + '))}</span></button>`).join('');
+  sugBox.hidden=false;qBox.setAttribute('aria-expanded','true');
+}
+qBox.addEventListener('input',drawSug);
+qBox.addEventListener('focus',drawSug);
+qBox.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();const list=findDrugs(qBox.value);if(list.length){addDrug(list[0].id);qBox.value='';sugBox.hidden=true;}}
+  if(e.key==='Escape'){sugBox.hidden=true;}
+});
+sugBox.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;addDrug(b.dataset.id);qBox.value='';sugBox.hidden=true;qBox.focus();});
+document.addEventListener('click',e=>{if(!e.target.closest('#sug,#quick'))sugBox.hidden=true;});
+$('#quickpicks').innerHTML=[['tylenol500','타이레놀'],['geb','게보린'],['panpyrin_q','판피린'],['synth005','씬지로이드'],['metformin500','메트포르민'],['novasc','노바스크'],['lipitor10','리피토'],['centrum','센트룸']].map(([id,label])=>`<button type="button" class="chip" data-quick="${id}">${label}</button>`).join('');
+$('#quickpicks').addEventListener('click',e=>{const b=e.target.closest('[data-quick]');if(b)addDrug(b.dataset.quick);});
 
 loadScenario(SCEN[0]); // 열자마자 샘플 결과가 보이도록 시작
 </script>
