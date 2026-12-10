@@ -108,7 +108,7 @@ details>summary{cursor:pointer;font-weight:700}
     <div>
       <h3 class="text-sm font-bold mb-2">분석 중인 약 <span id="cnt" class="muted num"></span></h3>
       <ul id="items" class="grid gap-2"></ul>
-      <p class="text-xs muted mt-2">복용 횟수는 직접 바꿀 수 있어요. 함량은 제품 대표값 기준이라 실제 라벨과 다를 수 있습니다.</p>
+      <p class="text-xs muted mt-2">복용법은 표준용법으로 자동 입력돼요. <b>아침 1회·저녁 1회·하루 3회·필요시</b> 칩으로 1탭에 바꿀 수 있습니다. 함량은 제품 표기 기준이라 실제 라벨과 다를 수 있습니다.</p>
     </div>
     <details class="text-sm">
       <summary>고급: 실제 LLM 연결 (선택)</summary>
@@ -260,12 +260,12 @@ function idxDrug(i){
   return {id:'m'+i,brand:e[0],shortName:e[0],gen:ks.map(k=>(ING[k]||{}).k||k).join('·'),grp:p.g,role:p.r,
     cat:e[3]?'일반의약품':'처방약',alias:ks.map(k=>(ING[k]||{}).k||k),ing,comp,
     dt:Math.max(1,p.d||1),slots:(p.s&&p.s.length)?p.s.slice():['아침'],alt:[],meal:p.m||'식사와 상관없음',
-    tags:p.t||[],food:p.f||'',note:p.n||'',asNeeded:!!p.need,fixed:false,weekly:!!p.w,
+    tags:p.t||[],food:p.f||'',note:p.n||'',asNeeded:!!p.need,fixed:false,weekly:!!p.w,src:'mfds',
     ord:3,keys:ks};
 }
 function getDrug(id){
   if(DB[id])return DB[id];
-  if(id&&id.charAt(0)==='m'){const d=idxDrug(+id.slice(1));if(d){DB[id]=d;return d;}}
+  if(/^m\d+$/.test(String(id))){const d=idxDrug(+id.slice(1));if(d){DB[id]=d;return d;}}
   return null;
 }
 
@@ -484,7 +484,7 @@ function renderItems(){
         <div class="text-sm font-bold leading-snug">${esc(d.brand)}</div>
         <div class="mt-1"><span class="role-badge">${esc(d.role)}</span></div>
         <div class="ing-line mt-1">성분: ${d.comp.map(x=>`<span class="ing-badge">${esc(x)}</span>`).join(' ')}</div>
-        <div class="text-xs muted mt-1">${esc(d.cat)}${d.asNeeded?' · 필요 시':''}${d.weekly?' · 주 1회':''}${d.id.charAt(0)==='m'?' · 식약처 허가정보':''}</div>
+        <div class="text-xs muted mt-1">${esc(d.cat)}${d.asNeeded?' · 필요 시':''}${d.weekly?' · 주 1회':''}${d.src==='mfds'?' · 식약처 허가정보':''}</div>
       </div>
       <div class="flex items-center gap-1 shrink-0">
         <button class="step" data-act="del" data-i="${i}" aria-label="${esc(d.brand)} 빼기">×</button>
@@ -603,6 +603,7 @@ function addDrug(id){
   $('#added').textContent=d.brand+' — '+dosePreview(d).replace(' 자동','');
 }
 const qBox=$('#quick'),sugBox=$('#sug');
+$('#dbcount').textContent=IDX.length.toLocaleString('ko-KR');
 function drawSug(){
   const list=findDrugs(qBox.value);
   if(!list.length){sugBox.hidden=true;qBox.setAttribute('aria-expanded','false');sugBox.innerHTML='';return;}
