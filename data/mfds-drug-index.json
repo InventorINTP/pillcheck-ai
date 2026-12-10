@@ -1,7 +1,7 @@
 {
  "source": "식품의약품안전처 의약품안전나라 의약품 허가정보 (nedrug.mfds.go.kr/searchDrug)",
  "collected_at": "2026-12-10",
- "items": 3440,
+ "items": 3344,
  "ingredients": 164,
  "note": "성분 목록은 상용 성분명 기준으로 조회해 모은 부분집합이며, 함량은 제품명 표기에서 읽은 대표값입니다.",
  "ingredients_map": {
@@ -2398,14 +2398,6 @@
    "otc": false
   },
   {
-   "name": "메로겔",
-   "ingredients": [
-    "metronidazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "메피정",
    "ingredients": [
     "methylprednisolone"
@@ -2505,14 +2497,6 @@
    "name": "콜킨정",
    "ingredients": [
     "colchicine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "토렌주",
-   "ingredients": [
-    "tolperisone"
    ],
    "strength": "",
    "otc": false
@@ -2722,14 +2706,6 @@
    "name": "글레존정",
    "ingredients": [
     "pioglitazone"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "글로펜주",
-   "ingredients": [
-    "ibuprofen"
    ],
    "strength": "",
    "otc": false
@@ -3328,14 +3304,6 @@
    "otc": false
   },
   {
-   "name": "레복스주",
-   "ingredients": [
-    "levofloxacin"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "레비드정",
    "ingredients": [
     "levosulpiride"
@@ -3379,14 +3347,6 @@
    "name": "레오핀정",
    "ingredients": [
     "rebamipide"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "레지닌주",
-   "ingredients": [
-    "levofloxacin"
    ],
    "strength": "",
    "otc": false
@@ -3488,14 +3448,6 @@
    "otc": true
   },
   {
-   "name": "로멕스겔",
-   "ingredients": [
-    "metronidazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "로이솔정",
    "ingredients": [
     "ambroxol"
@@ -3515,14 +3467,6 @@
    "name": "로페낙정",
    "ingredients": [
     "aceclofenac"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "로푸신주",
-   "ingredients": [
-    "ciprofloxacin"
    ],
    "strength": "",
    "otc": false
@@ -3712,14 +3656,6 @@
    "otc": false
   },
   {
-   "name": "메트라겔",
-   "ingredients": [
-    "metronidazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "메프나정",
    "ingredients": [
     "methylprednisolone"
@@ -3864,14 +3800,6 @@
    "otc": false
   },
   {
-   "name": "바렌탁주",
-   "ingredients": [
-    "diclofenac"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "박시딘정",
    "ingredients": [
     "lacidipine"
@@ -3894,14 +3822,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "발무드겔",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "발트엠정",
@@ -4248,14 +4168,6 @@
    "otc": false
   },
   {
-   "name": "암브록주",
-   "ingredients": [
-    "ambroxol"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "암펙솔정",
    "ingredients": [
     "ambroxol"
@@ -4520,14 +4432,6 @@
    "otc": false
   },
   {
-   "name": "트리젤주",
-   "ingredients": [
-    "metronidazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "파록센정",
    "ingredients": [
     "paroxetine"
@@ -4638,14 +4542,6 @@
    ],
    "strength": "",
    "otc": true
-  },
-  {
-   "name": "포타솔주",
-   "ingredients": [
-    "acetylcysteine"
-   ],
-   "strength": "",
-   "otc": false
   },
   {
    "name": "푸리드정",
@@ -4960,14 +4856,6 @@
    "otc": false
   },
   {
-   "name": "글로페낙주",
-   "ingredients": [
-    "diclofenac"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "글로피진정",
    "ingredients": [
     "levodropropizine"
@@ -5008,52 +4896,12 @@
    "otc": false
   },
   {
-   "name": "나니실크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
-   "name": "나니카크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "나리펜캡슐",
    "ingredients": [
     "flunarizine"
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "나무졸크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
-   "name": "나미진크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
-   "name": "나바론크림",
-   "ingredients": [
-    "diclofenac"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "나프노펜정",
@@ -5174,22 +5022,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "노무졸크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
-   "name": "노바론크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "노피드캡슐",
@@ -5352,14 +5184,6 @@
    "otc": true
   },
   {
-   "name": "닥터라민주",
-   "ingredients": [
-    "acetylcysteine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "더블자임정",
    "ingredients": [
     "trimebutine"
@@ -5384,14 +5208,6 @@
    "otc": true
   },
   {
-   "name": "데나실크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "데소나비액",
    "ingredients": [
     "budesonide"
@@ -5406,30 +5222,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "덱사메틴주",
-   "ingredients": [
-    "dexamethasone"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "덱사톱크림",
-   "ingredients": [
-    "dexamethasone"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
-   "name": "덴탈필크림",
-   "ingredients": [
-    "prednisolone"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "독시메디정",
@@ -5592,14 +5384,6 @@
    "otc": false
   },
   {
-   "name": "라식스주사",
-   "ingredients": [
-    "furosemide"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "라파진시럽",
    "ingredients": [
     "levodropropizine"
@@ -5698,14 +5482,6 @@
   },
   {
    "name": "레브록신정",
-   "ingredients": [
-    "levofloxacin"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "레브록신주",
    "ingredients": [
     "levofloxacin"
    ],
@@ -5817,14 +5593,6 @@
    "otc": false
   },
   {
-   "name": "루치아솔주",
-   "ingredients": [
-    "acetylcysteine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "루카레보정",
    "ingredients": [
     "levocetirizine",
@@ -5925,14 +5693,6 @@
    "name": "메만티젠정",
    "ingredients": [
     "memantine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "메트리날주",
-   "ingredients": [
-    "metronidazole"
    ],
    "strength": "",
    "otc": false
@@ -6104,14 +5864,6 @@
    "otc": true
   },
   {
-   "name": "바레겐크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "바소딜렌정",
    "ingredients": [
     "carvedilol"
@@ -6160,14 +5912,6 @@
    "otc": false
   },
   {
-   "name": "베나졸크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "베아솔론정",
    "ingredients": [
     "methylprednisolone"
@@ -6200,14 +5944,6 @@
    "otc": false
   },
   {
-   "name": "벤스쿨크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "보라졸캡슐",
    "ingredients": [
     "itraconazole"
@@ -6222,14 +5958,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "비나핀크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "비스론캡슐",
@@ -6251,14 +5979,6 @@
    "name": "세로카바정",
    "ingredients": [
     "escitalopram"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "세로페낙주",
-   "ingredients": [
-    "diclofenac"
    ],
    "strength": "",
    "otc": false
@@ -6577,14 +6297,6 @@
    "otc": false
   },
   {
-   "name": "아시콜크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "아시클로정",
    "ingredients": [
     "acyclovir"
@@ -6650,14 +6362,6 @@
   },
   {
    "name": "암스펜시럽",
-   "ingredients": [
-    "ambroxol"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "앰브로주사",
    "ingredients": [
     "ambroxol"
    ],
@@ -6780,14 +6484,6 @@
    "name": "유나시아정",
    "ingredients": [
     "finasteride"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "유니덱사주",
-   "ingredients": [
-    "dexamethasone"
    ],
    "strength": "",
    "otc": false
@@ -7089,23 +6785,7 @@
    "otc": true
   },
   {
-   "name": "판타졸주사",
-   "ingredients": [
-    "pantoprazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "판토라인정",
-   "ingredients": [
-    "pantoprazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "판토라인주",
    "ingredients": [
     "pantoprazole"
    ],
@@ -7133,14 +6813,6 @@
    "name": "펩스리드정",
    "ingredients": [
     "levosulpiride"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "펩타졸주사",
-   "ingredients": [
-    "pantoprazole"
    ],
    "strength": "",
    "otc": false
@@ -7356,14 +7028,6 @@
    "otc": true
   },
   {
-   "name": "헬파워솔주",
-   "ingredients": [
-    "acetylcysteine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "황력골드액",
    "ingredients": [
     "ursodeoxycholic"
@@ -7375,14 +7039,6 @@
    "name": "후나진캅셀",
    "ingredients": [
     "flunarizine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "후라니졸주",
-   "ingredients": [
-    "metronidazole"
    ],
    "strength": "",
    "otc": false
@@ -7895,14 +7551,6 @@
    "otc": false
   },
   {
-   "name": "듀오클로크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "드로니즈시럽",
    "ingredients": [
     "levodropropizine"
@@ -8048,14 +7696,6 @@
    "otc": false
   },
   {
-   "name": "리보푸렉스주",
-   "ingredients": [
-    "acetylcysteine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "리세플러스정",
    "ingredients": [
     "risedronate"
@@ -8070,14 +7710,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "마스터치크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "마시본에스액",
@@ -8152,14 +7784,6 @@
    "otc": false
   },
   {
-   "name": "메티다졸주사",
-   "ingredients": [
-    "metronidazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "멜록시젠캡슐",
    "ingredients": [
     "meloxicam"
@@ -8217,14 +7841,6 @@
    "otc": true
   },
   {
-   "name": "바르핀쿨크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "바프로진캡슐",
    "ingredients": [
     "flunarizine"
@@ -8233,28 +7849,12 @@
    "otc": false
   },
   {
-   "name": "벤스나졸크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "벤토린흡입액",
    "ingredients": [
     "salbutamol"
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "볼타렌에멀겔",
-   "ingredients": [
-    "diclofenac"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "비알뮤코과립",
@@ -8458,14 +8058,6 @@
    "otc": false
   },
   {
-   "name": "아시클로크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "아시클리즈정",
    "ingredients": [
     "acyclovir"
@@ -8556,14 +8148,6 @@
    "otc": false
   },
   {
-   "name": "에필라탐주사",
-   "ingredients": [
-    "levetiracetam"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "엘지로이드정",
    "ingredients": [
     "levothyroxine"
@@ -8603,14 +8187,6 @@
    ],
    "strength": "",
    "otc": true
-  },
-  {
-   "name": "유리라세미주",
-   "ingredients": [
-    "furosemide"
-   ],
-   "strength": "",
-   "otc": false
   },
   {
    "name": "제노페시아정",
@@ -8772,22 +8348,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "헤르페진크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
-   "name": "헤리엔톡크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "헤어페시아정",
@@ -9182,14 +8742,6 @@
    "otc": false
   },
   {
-   "name": "네오덱스안연고",
-   "ingredients": [
-    "dexamethasone"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "네오반플러스정",
    "ingredients": [
     "valsartan"
@@ -9209,14 +8761,6 @@
    "name": "네오투스서방정",
    "ingredients": [
     "levodropropizine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "네프로스테릴주",
-   "ingredients": [
-    "acetylcysteine"
    ],
    "strength": "",
    "otc": false
@@ -9711,14 +9255,6 @@
    "otc": false
   },
   {
-   "name": "바이오솔에프주",
-   "ingredients": [
-    "acetylcysteine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "박사르정2mg",
    "ingredients": [
     "lacidipine"
@@ -9837,22 +9373,6 @@
    ],
    "strength": "",
    "otc": true
-  },
-  {
-   "name": "삼진디아제팜주",
-   "ingredients": [
-    "diazepam"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "삼진로라제팜주",
-   "ingredients": [
-    "lorazepam"
-   ],
-   "strength": "",
-   "otc": false
   },
   {
    "name": "세로네이트캡슐",
@@ -10019,14 +9539,6 @@
    "name": "에필렙톨씨알정",
    "ingredients": [
     "carbamazepine"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "예나트론질좌제",
-   "ingredients": [
-    "progesterone"
    ],
    "strength": "",
    "otc": false
@@ -10506,14 +10018,6 @@
    "otc": false
   },
   {
-   "name": "핀쥬베스프레이",
-   "ingredients": [
-    "finasteride"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "하나롱정5mg",
    "ingredients": [
     "tadalafil"
@@ -10567,14 +10071,6 @@
     "tadalafil"
    ],
    "strength": "20",
-   "otc": false
-  },
-  {
-   "name": "후라바솔헤파주",
-   "ingredients": [
-    "acetylcysteine"
-   ],
-   "strength": "",
    "otc": false
   },
   {
@@ -10816,30 +10312,6 @@
    ],
    "strength": "",
    "otc": true
-  },
-  {
-   "name": "경동덱사메타손주",
-   "ingredients": [
-    "dexamethasone"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "경동디클로페낙주",
-   "ingredients": [
-    "diclofenac"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "경동아시클로버주",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": false
   },
   {
    "name": "경보세파클러캡슐",
@@ -11364,14 +10836,6 @@
    "otc": false
   },
   {
-   "name": "대한디클로페낙주",
-   "ingredients": [
-    "diclofenac"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "대한란소프라졸정",
    "ingredients": [
     "lansoprazole"
@@ -11497,14 +10961,6 @@
     "donepezil"
    ],
    "strength": "5",
-   "otc": false
-  },
-  {
-   "name": "디비겔0.1%겔",
-   "ingredients": [
-    "estradiol"
-   ],
-   "strength": "",
    "otc": false
   },
   {
@@ -12074,14 +11530,6 @@
    ],
    "strength": "10",
    "otc": false
-  },
-  {
-   "name": "바르지오모두크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "바소텍정20mg",
@@ -12900,14 +12348,6 @@
    "ingredients": [
     "acetaminophen",
     "tramadol"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "원부펜프리믹스주",
-   "ingredients": [
-    "ibuprofen"
    ],
    "strength": "",
    "otc": false
@@ -13891,14 +13331,6 @@
    "otc": false
   },
   {
-   "name": "헤르페시드안연고",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "헤어그로정1mg",
    "ingredients": [
     "finasteride"
@@ -14091,14 +13523,6 @@
    "otc": true
   },
   {
-   "name": "경남아시클로버크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "경보레보설피리드정",
    "ingredients": [
     "levosulpiride"
@@ -14113,14 +13537,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "고려아시클로버크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "구멘틴375mg정",
@@ -14154,14 +13570,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "국제아시클로버크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "국제플루옥세틴캡슐",
@@ -14836,14 +14244,6 @@
    "otc": false
   },
   {
-   "name": "대화아시클로버크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "대화이트라코나졸정",
    "ingredients": [
     "itraconazole"
@@ -14898,14 +14298,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "동구아시클로버크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "동구에페리손서방정",
@@ -16010,14 +15402,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "복합테르비나쿨크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "본에이드정70mg",
@@ -17172,14 +16556,6 @@
    "otc": false
   },
   {
-   "name": "줄토피플렉스터치주",
-   "ingredients": [
-    "liraglutide"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "지스로맥스건조시럽",
    "ingredients": [
     "azithromycin"
@@ -17628,14 +17004,6 @@
    "otc": false
   },
   {
-   "name": "페리메디치과용연고",
-   "ingredients": [
-    "metronidazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "페모스톤정1/10",
    "ingredients": [
     "estradiol"
@@ -17910,14 +17278,6 @@
    "otc": false
   },
   {
-   "name": "한솔아시클로버크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "한올글리메피리드정",
    "ingredients": [
     "glimepiride"
@@ -17964,14 +17324,6 @@
    ],
    "strength": "",
    "otc": false
-  },
-  {
-   "name": "현대아시클로버크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
   },
   {
    "name": "현대클로피도그렐정",
@@ -18672,14 +18024,6 @@
    "otc": false
   },
   {
-   "name": "녹십자아시클로버크림",
-   "ingredients": [
-    "acyclovir"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "누리그라정100mg",
    "ingredients": [
     "sildenafil"
@@ -18960,22 +18304,6 @@
    "otc": false
   },
   {
-   "name": "대한뉴팜판토프라졸주",
-   "ingredients": [
-    "pantoprazole"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "대한시프로플록사신주",
-   "ingredients": [
-    "ciprofloxacin"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "데번프릴정5밀리그람",
    "ingredients": [
     "enalapril"
@@ -19035,14 +18363,6 @@
    "name": "동광세푸록심악세틸정",
    "ingredients": [
     "cefuroxime"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "동광염산암브록솔주사",
-   "ingredients": [
-    "ambroxol"
    ],
    "strength": "",
    "otc": false
@@ -20556,14 +19876,6 @@
    "otc": false
   },
   {
-   "name": "제일약품푸로세미드주",
-   "ingredients": [
-    "furosemide"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "조이록신정400mg",
    "ingredients": [
     "moxifloxacin"
@@ -20709,14 +20021,6 @@
    "otc": false
   },
   {
-   "name": "타이유프로게스테론주",
-   "ingredients": [
-    "progesterone"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "테그레톨정200mg",
    "ingredients": [
     "carbamazepine"
@@ -20794,14 +20098,6 @@
     "gabapentin"
    ],
    "strength": "100",
-   "otc": false
-  },
-  {
-   "name": "펜믹스레비티라세탐주",
-   "ingredients": [
-    "levetiracetam"
-   ],
-   "strength": "",
    "otc": false
   },
   {
@@ -21906,14 +21202,6 @@
     "meloxicam"
    ],
    "strength": "7.5",
-   "otc": false
-  },
-  {
-   "name": "명문암브록솔염산염주사",
-   "ingredients": [
-    "ambroxol"
-   ],
-   "strength": "",
    "otc": false
   },
   {
@@ -24223,14 +23511,6 @@
    "otc": false
   },
   {
-   "name": "삼진디클로페낙나트륨주사",
-   "ingredients": [
-    "diclofenac"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "스타피노정2/160mg",
    "ingredients": [
     "fenofibrate",
@@ -25042,14 +24322,6 @@
    "otc": false
   },
   {
-   "name": "휴메딕스트라마돌염산염주",
-   "ingredients": [
-    "tramadol"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
    "name": "휴실로서방캡슐100mg",
    "ingredients": [
     "cilostazol"
@@ -25063,14 +24335,6 @@
     "cilostazol"
    ],
    "strength": "200",
-   "otc": false
-  },
-  {
-   "name": "휴온스트라마돌염산염주사",
-   "ingredients": [
-    "tramadol"
-   ],
-   "strength": "",
    "otc": false
   },
   {
@@ -26217,14 +25481,6 @@
    "otc": false
   },
   {
-   "name": "한국넬슨염산테르비나핀크림",
-   "ingredients": [
-    "terbinafine"
-   ],
-   "strength": "",
-   "otc": true
-  },
-  {
    "name": "한올네오포지정5/80mg",
    "ingredients": [
     "valsartan"
@@ -26377,14 +25633,6 @@
    ],
    "strength": "",
    "otc": true
-  },
-  {
-   "name": "휴온스디클로페낙나트륨주사",
-   "ingredients": [
-    "diclofenac"
-   ],
-   "strength": "",
-   "otc": false
   },
   {
    "name": "휴온스암브록솔염산염주사액",
@@ -27256,14 +26504,6 @@
    "ingredients": [
     "amlodipine",
     "valsartan"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "휴메딕스디클로페낙나트륨주사",
-   "ingredients": [
-    "diclofenac"
    ],
    "strength": "",
    "otc": false
@@ -29458,14 +28698,6 @@
    "ingredients": [
     "metformin",
     "linagliptin"
-   ],
-   "strength": "",
-   "otc": false
-  },
-  {
-   "name": "비씨판토프라졸나트륨세스키히드레이트주",
-   "ingredients": [
-    "pantoprazole"
    ],
    "strength": "",
    "otc": false
