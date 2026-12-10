@@ -640,7 +640,7 @@ function render(){
   const engine=llmText?'요약: 연결한 AI (판정은 내장 규칙)':'요약: 내장 규칙 엔진';
   const stat=(k,n)=>`<div class="stat sev-${k}"><div class="s-lbl">${SEV_LABEL[k]}</div><div class="s-num num">${n}<small>건</small></div></div>`;
   const finds=r.findings.length?r.findings.map(f=>`<article class="card find s-${f.sev}">
-     <div class="f-head">${sevTag(f.sev)}<span class="f-kind">${f.kind}</span></div>
+     <div class="f-head">${sevTag(f.sev)}${f.kind!==SEV_LABEL[f.sev]?`<span class="f-kind">${f.kind}</span>`:''}</div>
      <h3 class="f-title">${esc(f.title)}</h3>
      <p class="f-why">${esc(f.why)}</p>
      <div class="f-tip"><b>이렇게 하세요</b><span>${esc(f.tip)}</span></div>
